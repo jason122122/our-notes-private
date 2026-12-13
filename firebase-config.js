@@ -1,7 +1,7 @@
 // Firebase Web App 設定，取自你在 Firebase Console 的截圖。
 // 這是前端專案識別設定，不是管理員金鑰。
 export const firebaseConfig = {
-  apiKey: "AIzaSyBGftCrz7BAjakt_VlXJkw134C-cR4eyUE",
+  apiKey: "AIzaSyBGftCrz7BJakjt_VlXJkw134C-cR4eyUE",
   authDomain: "ournotes-music.firebaseapp.com",
   projectId: "ournotes-music",
   storageBucket: "ournotes-music.firebasestorage.app",
