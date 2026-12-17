@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 function ctx(data){
  const elements=new Map(), listeners={}, messages=[];
- function el(k){if(!elements.has(k))elements.set(k,{innerHTML:'',textContent:k==='data'?JSON.stringify(data):'',style:{},hidden:false,value:'',options:[],classList:{add(){},remove(){},toggle(){}},addEventListener(n,f){(listeners[k+':'+n]??=[]).push(f);},setAttribute(){},querySelector(){return el('child')},before(){},after(){},append(){},focus(){},contains(){return false}});return elements.get(k);}
+ function el(k){if(!elements.has(k))elements.set(k,{innerHTML:'',textContent:k==='data'?JSON.stringify(data):'',style:{},hidden:false,value:'',options:[],classList:{add(){},remove(){},toggle(){}},addEventListener(n,f){(listeners[k+':'+n]??=[]).push(f);},setAttribute(){},querySelector(){return el('child')},before(){},after(){},append(){},replaceChildren(){},focus(){},contains(){return false}});return elements.get(k);}
  const doc={getElementById:el,querySelector:s=>s==='#results'?null:el(s.replace(/^#/,'')),querySelectorAll:()=>[],createComment:()=>el('comment'),createElement:()=>el('new'),addEventListener(n,f){(listeners[n]??=[]).push(f);}};
  const context={document:doc,window:{addEventListener(n,f){(listeners['win:'+n]??=[]).push(f)},scrollTo(){}},matchMedia:()=>({matches:false,addEventListener(){}}),parent:{postMessage(m){messages.push(m)}},console,TextEncoder,URL,Blob,Date,Intl,confirm:()=>true,setTimeout,clearTimeout,__els:elements,__listeners:listeners,__messages:messages};
  vm.createContext(context);
@@ -140,3 +140,71 @@ for(const edition of ['public','private']){
  assert.match(check('overview()'),/31\/32/);
  console.log(edition,'passed');
 }
+function testDayComparison(){
+ const c=ctx(), app=code=>run(code,c);
+ const html=fs.readFileSync(path.join(__dirname,'../dist/private/index.html'),'utf8');
+ app(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
+ const haneoka=(time,a,b)=>{
+  const raw=save(true);
+  raw.savedAt=time;
+  raw.player._missionCounters[0].progress=a;
+  raw.player._missionCounters[1].progress=b;
+  c.raw=raw;
+  return plain(app('parse(raw)'));
+ };
+ const base=haneoka('2026-05-04T17:24:00Z',66,104);
+ const latest=haneoka('2026-05-05T16:53:00Z',83,119);
+ const star={...latest,source:'starmoe',date:'2026/05/06 00:51',exportMs:Date.parse('2026-05-05T16:51:00Z'),
+  songs:latest.songs.map(s=>({...s,clearCount:null}))};
+ const merged=(h,s)=>{c.partsInput={haneoka:h,starmoe:s};return plain(app('compose(partsInput)'))};
+ const early=merged(base,{...star,date:'2026/05/01 10:00',exportMs:Date.parse('2026-05-01T02:00:00Z')});
+ const midway=merged(base,star);
+ const now=merged(latest,star);
+ const earlier=haneoka('2026-05-03T16:00:00Z',20,100);
+ const midnight=haneoka('2026-05-05T16:00:00Z',80,105);
+ const last=haneoka('2026-05-05T15:59:59Z',82,117);
+ const missing={...last,songs:last.songs.map(s=>({...s,progress:null}))};
+ const rows={now,midway,midnight,other:{...last,profileId:'456'},anonymous:{...last,profileId:null},missing,earlier,early};
+ c.window.privateCloud={getHistory:()=>Object.keys(rows).map(id=>({id,label:id})),readSnapshot:id=>structuredClone(rows[id])};
+ const initial=JSON.stringify(rows);
+ c.now=now;
+ const select=(id,value)=>{c.__els.get(id).value=value;c.__listeners[id+':change'][0]();};
+ const diff=()=>plain(app('[current.comparison.changes.reduce((n,s)=>n+s.delta,0),current.comparison.changes.reduce((n,s)=>n+(s.actual||0),0)]'));
+ app('render(now,"now")');
+ assert.equal(app('compareChoice'),'daily');
+ assert.deepEqual(diff(),[17,32]);
+ assert.equal(app('current.comparison.date'),base.date);
+ assert.match(app('current.comparisonNotice'),/2026\/05\/06 00:00/);
+ assert.equal(app('comparisonDeltas(exportSnapshot(current).comparison).get(100001)'),17);
+ select('compareBase','auto');
+ assert.deepEqual(diff(),[0,32]);
+ assert.match(app('current.comparisonNotice'),/兩個來源時間不同/);
+ select('compareBase','daily');
+ assert.deepEqual(diff(),[17,32]);
+ assert.equal(app('current.comparisonOpen'),true);
+ const ui=ctx(plain(app('reportSnapshot(current)')));
+ run(app('TEMPLATE').match(/<script>\s*([\s\S]*?)<\/script>/)[1],ui);
+ const text=ui.__els.get('view').innerHTML;
+ assert.match(text,/換日比較/);assert.match(text,/\+17 次/);assert.match(text,/\+32 次/);
+ select('sourceMode','haneoka');
+ assert.deepEqual(diff(),[17,32]);
+ select('sourceMode','merged');
+ assert.equal(JSON.stringify(rows),initial);
+ rows.last=last;
+ app('window.musicPrivateUI.updateHistory()');
+ assert.deepEqual(diff(),[1,3]);
+ delete rows.last;delete rows.early;
+ app('window.musicPrivateUI.updateHistory()');
+ assert.match(app('current.comparisonNotice'),/2 天前/);
+ delete rows.earlier;
+ app('window.musicPrivateUI.updateHistory()');
+ assert.equal(app('current.comparison'),null);
+ assert.match(app('current.comparisonNotice'),/沒有同帳號/);
+ c.unknown={...now,date:'日期不明',exportMs:null};
+ app('render(unknown,"now")');
+ assert.match(app('current.comparisonNotice'),/時間不明/);
+ assert.equal(app('taipeiMidnight(Date.parse("2026-12-31T16:00:00Z"))'),Date.parse('2026-12-31T16:00:00Z'));
+ app('cancelReport()');
+ console.log('Taipei rollover and two-source history passed');
+}
+testDayComparison();

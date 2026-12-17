@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="dark"><title>Our Notes · Private Dashboard</title><style>@@SHELL_CSS@@[hidden]{display:none!important}.private-login{max-width:480px;margin:48px auto;padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}.private-login input,.history select{background:#272733;color:inherit;border:1px solid var(--line);border-radius:9px;padding:12px;font:inherit;min-width:0}.private-login input{display:block;width:100%;margin:6px 0 14px}.private-login button{width:100%}.history{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--panel)}.history select{flex:1;min-width:150px}.history .small{flex-basis:100%}.private-status{padding:6px 12px;color:var(--muted);font-size:13px}.shell.loaded .history{flex-shrink:0}@media(max-width:600px){.private-login{margin:20px 12px}.history button{padding:8px 10px}}
 @media(min-width:761px){#historyBar select{flex:1 1 200px}#historyBar label{white-space:nowrap}}
-</style></head><body><div class="shell" id="shell"><header class="top"><span class="mark">♪</span><div><div class="brand">OUR NOTES</div><div class="small">PRIVATE V2.18 · INTL</div></div><div class="spacer"></div><span class="small" id="fileinfo"></span><button id="txt" hidden>下載 TXT</button><button id="csv" hidden>歌曲 CSV</button><button id="chartcsv" hidden>譜面 CSV</button><button id="replace" hidden>匯入更新 JSON</button><button id="retryReport" hidden>重新載入報表</button><button id="reset" hidden>返回匯入</button><button id="logout" hidden>登出</button><button id="mobileMenu" type="button" aria-expanded="false" aria-controls="mobilePanel">管理 ☰</button></header><section id="mobilePanel" aria-label="資料與工具管理" hidden><div class="mobile-panel-heading">資料與工具<button id="mobileClose" type="button">收合 ×</button></div><div id="mobileActions"></div></section><section id="login" class="private-login"><div class="eyebrow">OWNER ONLY</div><h1>私人音樂資料庫</h1><p>登入後查看你的跨裝置同步紀錄。</p><form id="loginForm"><label for="email">電子郵件</label><input id="email" type="email" autocomplete="username" required><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" required><button class="primary" id="signIn" disabled>登入</button></form><p id="authMessage" role="status">正在檢查設定…</p></section><div class="history" id="historyBar" hidden><label for="historySelect">歷史紀錄（本次）</label><select id="historySelect" aria-label="歷史紀錄"></select><button id="latest">最新</button><button id="deleteRecord">刪除選取紀錄</button><label for="compareBase">比較基準</label><select id="compareBase" aria-label="比較基準"><option value="auto">自動：上一筆可核對紀錄</option></select><span class="small">顯示最近 100 筆；選擇本次紀錄與比較基準即可重算淨差，無須匯入。舊版單來源快照可各選一次，再按「儲存整合」。</span></div><div id="mergeBar" class="history" hidden><label for="sourceMode">資料檢視</label><select id="sourceMode"><option value="merged">整合資料</option><option value="haneoka">Haneoka</option><option value="starmoe">StarMoe</option></select><button id="saveMerge" hidden>儲存整合</button><span id="sourceDates" class="small"></span></div><div id="syncStatus" class="private-status" role="status" hidden></div><main class="welcome" id="welcome" hidden><div class="eyebrow">YOUR MUSIC, YOUR PROGRESS</div><h1>匯入遊戲資料，<br>探索你的樂曲進度。</h1><p>適用 StarMoe Box 與 Haneoka 國際服 JSON（自動辨識）。依序匯入同一遊戲帳號的兩種資料，會各自保留最新快照並整合；原始 JSON 不會上傳。</p><div class="download-guide" style="margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:12px;text-align:left"><strong>兩種匯出來源皆可</strong><p style="margin:8px 0">登入 StarMoe 通行證，匯出國際服 StarMoe Box JSON，或從 Haneoka 匯出國際服遊戲存檔，再回到本站匯入。原始 JSON 只在你的瀏覽器內解析。</p><a href="https://bdon.moe/zh-tw/" target="_blank" rel="noopener noreferrer" style="color:#b7a6f6">前往 bdon.moe ↗</a>　<a href="https://haneoka.com/intl/zh-TW/" target="_blank" rel="noopener noreferrer" style="color:#b7a6f6">前往 Haneoka ↗</a></div><div class="drop" id="drop"><div class="uploadicon" aria-hidden="true">⇧</div><h2>選擇 StarMoe / Haneoka JSON</h2><p>拖曳檔案到這裡，或點擊下方按鈕（檔案上限 32 MB）</p><button class="primary" id="choose">選擇 JSON 檔案</button></div><div class="features"><div class="feature"><strong>百次通關</strong><span class="small">封面、進度、剩餘次數</span></div><div class="feature"><strong>FC / AP</strong><span class="small">各難度達成狀態</span></div><div class="feature"><strong>最高分 / Rating</strong><span class="small">樂團分類與比較</span></div><div class="feature"><strong>獎勵收集</strong><span class="small">分數與 Combo 獎勵</span></div><div class="feature"><strong>演出統計</strong><span class="small">實際通關、分難度、FC/AP*</span></div><div class="feature"><strong>TXT / CSV 匯出</strong><span class="small">百次通關與譜面明細</span></div></div><p class="privacy">隱私：原始 JSON 不上傳；僅分析後的音樂及養成統計儲存至 Firestore（不含玩家 ID、道具庫存或原始存檔）。不得使用未設定安全規則的資料庫。封面會向 assets.bdon.moe 請求公開圖檔。新曲如未收錄將顯示 ID。非官方工具。</p></main><p id="error" class="error" role="alert"></p><input class="sr" id="file" type="file" accept=".json,application/json" aria-label="選擇 StarMoe / Haneoka JSON" tabindex="-1"><div class="report-state" id="reportState" role="status" aria-live="polite" hidden><span id="reportStateText"></span><button type="button" id="reportTryAgain" hidden>重新載入報表</button></div><iframe id="frame" title="個人樂曲統計" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" hidden></iframe></div><script>
+</style></head><body><div class="shell" id="shell"><header class="top"><span class="mark">♪</span><div><div class="brand">OUR NOTES</div><div class="small">PRIVATE V2.19 · INTL</div></div><div class="spacer"></div><span class="small" id="fileinfo"></span><button id="txt" hidden>下載 TXT</button><button id="csv" hidden>歌曲 CSV</button><button id="chartcsv" hidden>譜面 CSV</button><button id="replace" hidden>匯入更新 JSON</button><button id="retryReport" hidden>重新載入報表</button><button id="reset" hidden>返回匯入</button><button id="logout" hidden>登出</button><button id="mobileMenu" type="button" aria-expanded="false" aria-controls="mobilePanel">管理 ☰</button></header><section id="mobilePanel" aria-label="資料與工具管理" hidden><div class="mobile-panel-heading">資料與工具<button id="mobileClose" type="button">收合 ×</button></div><div id="mobileActions"></div></section><section id="login" class="private-login"><div class="eyebrow">OWNER ONLY</div><h1>私人音樂資料庫</h1><p>登入後查看你的跨裝置同步紀錄。</p><form id="loginForm"><label for="email">電子郵件</label><input id="email" type="email" autocomplete="username" required><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" required><button class="primary" id="signIn" disabled>登入</button></form><p id="authMessage" role="status">正在檢查設定…</p></section><div class="history" id="historyBar" hidden><label for="historySelect">歷史紀錄（本次）</label><select id="historySelect" aria-label="歷史紀錄"></select><button id="latest">最新</button><button id="deleteRecord">刪除選取紀錄</button><label for="compareBase">比較基準</label><select id="compareBase" aria-label="比較基準"><option value="daily">換日前最後一筆（台灣 00:00）</option></select><span class="small">預設比較本次資料日期在台灣時間 00:00 前的最後一筆可核對快照，從最近 100 筆中選取。舊版單來源快照可各選一次，再按「儲存整合」。</span></div><div id="mergeBar" class="history" hidden><label for="sourceMode">資料檢視</label><select id="sourceMode"><option value="merged">整合資料</option><option value="haneoka">Haneoka</option><option value="starmoe">StarMoe</option></select><button id="saveMerge" hidden>儲存整合</button><span id="sourceDates" class="small"></span></div><div id="syncStatus" class="private-status" role="status" hidden></div><main class="welcome" id="welcome" hidden><div class="eyebrow">YOUR MUSIC, YOUR PROGRESS</div><h1>匯入遊戲資料，<br>探索你的樂曲進度。</h1><p>適用 StarMoe Box 與 Haneoka 國際服 JSON（自動辨識）。依序匯入同一遊戲帳號的兩種資料，會各自保留最新快照並整合；原始 JSON 不會上傳。</p><div class="download-guide" style="margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:12px;text-align:left"><strong>兩種匯出來源皆可</strong><p style="margin:8px 0">登入 StarMoe 通行證，匯出國際服 StarMoe Box JSON，或從 Haneoka 匯出國際服遊戲存檔，再回到本站匯入。原始 JSON 只在你的瀏覽器內解析。</p><a href="https://bdon.moe/zh-tw/" target="_blank" rel="noopener noreferrer" style="color:#b7a6f6">前往 bdon.moe ↗</a>　<a href="https://haneoka.com/intl/zh-TW/" target="_blank" rel="noopener noreferrer" style="color:#b7a6f6">前往 Haneoka ↗</a></div><div class="drop" id="drop"><div class="uploadicon" aria-hidden="true">⇧</div><h2>選擇 StarMoe / Haneoka JSON</h2><p>拖曳檔案到這裡，或點擊下方按鈕（檔案上限 32 MB）</p><button class="primary" id="choose">選擇 JSON 檔案</button></div><div class="features"><div class="feature"><strong>百次通關</strong><span class="small">封面、進度、剩餘次數</span></div><div class="feature"><strong>FC / AP</strong><span class="small">各難度達成狀態</span></div><div class="feature"><strong>最高分 / Rating</strong><span class="small">樂團分類與比較</span></div><div class="feature"><strong>獎勵收集</strong><span class="small">分數與 Combo 獎勵</span></div><div class="feature"><strong>演出統計</strong><span class="small">實際通關、分難度、FC/AP*</span></div><div class="feature"><strong>TXT / CSV 匯出</strong><span class="small">百次通關與譜面明細</span></div></div><p class="privacy">隱私：原始 JSON 不上傳；僅分析後的音樂及養成統計儲存至 Firestore（不含玩家 ID、道具庫存或原始存檔）。不得使用未設定安全規則的資料庫。封面會向 assets.bdon.moe 請求公開圖檔。新曲如未收錄將顯示 ID。非官方工具。</p></main><p id="error" class="error" role="alert"></p><input class="sr" id="file" type="file" accept=".json,application/json" aria-label="選擇 StarMoe / Haneoka JSON" tabindex="-1"><div class="report-state" id="reportState" role="status" aria-live="polite" hidden><span id="reportStateText"></span><button type="button" id="reportTryAgain" hidden>重新載入報表</button></div><iframe id="frame" title="個人樂曲統計" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" hidden></iframe></div><script>
 @@ENGINE@@
 window.privateCloud=null;
 let sourceCache={},selectedBundle=null,busy=false;
@@ -24,21 +24,69 @@ function compose(p){const h=p.haneoka,s=p.starmoe;if(!h||!s)return h||s;if(diffe
 }
 function refreshBar(){const p=parts(selectedBundle);$('mergeBar').hidden=!selectedBundle;const select=$('sourceMode');for(const o of select.options)o.disabled=o.value==='merged'?selectedBundle?.source!=='merged':!p[o.value];select.value=selectedBundle?.source||'starmoe';$('sourceDates').textContent=['haneoka','starmoe'].map(k=>sourceLabel(k)+'：'+(p[k]?.date||'此快照未包含')).join('　|　')+'　｜ 已讀取可整合：'+Object.keys(sourceCache).map(k=>sourceLabel(k)+' '+sourceCache[k].date).join(' / ');$('sourceDates').textContent+=' ｜ 玩家：'+(identity(selectedBundle)||Object.values(p).map(identity).find(Boolean)||'未核對')+' ｜ 計數日期：'+(selectedBundle?.counterDate||p.haneoka?.counterDate||'未提供');$('saveMerge').hidden=!(sourceCache.haneoka&&sourceCache.starmoe)||differentAccounts(sourceCache.haneoka,sourceCache.starmoe);}
 // History comparison is calculated from read-only snapshots, not the source cache.
-let viewedHistoryId=null,compareChoice='auto',compareConfirmed='',historySignature='',historyIds='';
+let viewedHistoryId=null,compareChoice='daily',compareConfirmed='',historySignature='',historyIds='';
 function comparisonIds(d){return new Set([identity(d),...Object.values(d?.sources||{}).map(identity)].filter(Boolean));}
 function accountRelation(a,b){const x=comparisonIds(a),y=comparisonIds(b);if(x.size>1||y.size>1||(x.size&&y.size&&[...x][0]!==[...y][0]))return 'different';return x.size&&y.size?'same':'unknown';}
 function historyRows(){return window.privateCloud?.getHistory?.()||[];}
 function comparisonView(d,mode){return !d?null:mode==='merged'?d:(d.source||'starmoe')===mode?d:parts(d)[mode]||null;}
 function readHistory(id){try{return window.privateCloud?.readSnapshot?.(id)||null;}catch(e){return null;}}
+// Use the viewed export's calendar day, even when the browser is abroad or showing history.
+const DAY_MS=86400000,TAIPEI_OFFSET=8*3600000;
+function taipeiMidnight(ms){
+ return Number.isFinite(ms)?Math.floor((ms+TAIPEI_OFFSET)/DAY_MS)*DAY_MS-TAIPEI_OFFSET:null;
+}
+// Cloud snapshots are immutable. Cache only their dates and account key, never the full payload.
+const dayHistory=new Map();
+function historyTimes(id){
+ if(dayHistory.has(id))return dayHistory.get(id);
+ const raw=readHistory(id);
+ if(!raw)return null;
+ const ids=comparisonIds(raw);
+ const info={player:ids.size===1?[...ids][0]:null,merged:sourceStamp(raw)};
+ for(const k of ['haneoka','starmoe']){
+  const src=(raw.source||'starmoe')===k?raw:raw.sources?.[k];
+  info[k]=src?sourceStamp(src):null;
+ }
+ dayHistory.set(id,info);
+ return info;
+}
+function dayComparison(d,mode){
+ const cutoff=taipeiMidnight(sourceStamp(d)),ids=comparisonIds(selectedBundle);
+ const manual='可在「比較基準」改選上一筆或手動指定快照。';
+ if(cutoff===null)return {comparisonNotice:'本次資料時間不明，無法判斷換日。'+manual};
+ if(ids.size!==1)return {comparisonNotice:'無法核對玩家 ID，請手動選擇同帳號的比較基準。'};
+ const day=new Date(cutoff+TAIPEI_OFFSET).toISOString().slice(0,10).replace(/-/g,'/');
+ const label='換日比較 · 台灣時間 '+day+' 00:00';
+ const candidates=[];
+ for(const {id} of historyRows()){
+  if(id===viewedHistoryId)continue;
+  const meta=historyTimes(id),stamp=meta?.[mode];
+  if(!ids.has(meta?.player)||!Number.isFinite(stamp)||stamp>=cutoff)continue;
+  candidates.push({id,stamp});
+ }
+ // Saved order can differ from export order after a delayed import.
+ candidates.sort((a,b)=>b.stamp-a.stamp);
+ for(const {id,stamp} of candidates){
+  const raw=readHistory(id),base=comparisonView(raw,mode);
+  if(!Array.isArray(base?.songs)||accountRelation(selectedBundle,raw)!=='same')continue;
+  const comparison=makeLiveComparison(d,base);
+  if(!comparison.matched)continue;
+  const days=(cutoff-taipeiMidnight(stamp))/DAY_MS;
+  const range=days===1?'採前一天最後一筆可比較快照。':'前一天沒有可比較快照，採 '+days+' 天前最近一筆。';
+  return {comparison,comparisonNotice:label+' 前｜'+range+'淨差涵蓋下列兩筆資料之間的進度，包含基準至午夜的變化。'};
+ }
+ return {comparisonNotice:label+' 前，最近 100 筆歷史紀錄中沒有同帳號且可比對的歌曲進度。'+manual};
+}
 function refreshComparisonOptions(){
  const history=historyRows(),el=$('compareBase'),ids=history.map(r=>r.id);
- if(!['auto','saved','none'].includes(compareChoice)&&(!ids.includes(compareChoice)||compareChoice===viewedHistoryId)){compareChoice='auto';compareConfirmed='';}
+ if(!['daily','auto','saved','none'].includes(compareChoice)&&(!ids.includes(compareChoice)||compareChoice===viewedHistoryId)){compareChoice='daily';compareConfirmed='';}
  const signature=JSON.stringify([viewedHistoryId,history.map(r=>[r.id,r.label])]);
  if(signature===historySignature&&el.value===compareChoice)return false;
  const changed=ids.join('|')!==historyIds;
+ if(changed){const keep=new Set(ids);for(const key of dayHistory.keys())if(!keep.has(key))dayHistory.delete(key);}
  historySignature=signature;historyIds=ids.join('|');
  el.replaceChildren();
- for(const [value,label] of [['auto','自動：上一筆可核對紀錄'],['saved','儲存當時的比較'],['none','不比較'],...history.filter(r=>r.id!==viewedHistoryId).map(r=>[r.id,r.label])]){
+ for(const [value,label] of [['daily','換日前最後一筆（台灣 00:00）'],['auto','上一筆可核對紀錄（含同日）'],['saved','儲存當時的比較'],['none','不比較'],...history.filter(r=>r.id!==viewedHistoryId).map(r=>[r.id,r.label])]){
   const o=document.createElement('option');o.value=value;o.textContent=label;el.append(o);
  }
  el.value=compareChoice;
@@ -49,7 +97,15 @@ function comparedView(open=false){
  if(!selectedBundle)return;
  const mode=$('sourceMode').value||selectedBundle.source||'starmoe',d=comparisonView(selectedBundle,mode);if(!d)return;
  const result={...d,comparison:null,comparisonNotice:'',comparisonOpen:open};
- const show=()=>display(result);
+ const show=()=>{
+  const c=result.comparison;
+  if(c?.matched&&c.changes.some(x=>x.actual>0)&&c.changes.every(x=>x.delta===0)){
+   const mixed=c.beforeSourceDates&&c.beforeSourceDates.starmoe!==c.beforeSourceDates.haneoka;
+   result.comparisonNotice+=[result.comparisonNotice?' ':'','實際通關增加，但可比較歌曲的百次進度未變。',mixed?'基準的兩個來源時間不同，部分進度可能已由較新的來源記錄。':'已達百次的歌曲不再增加有效進度。'].join('');
+  }
+  display(result);
+ };
+ if(compareChoice==='daily'){Object.assign(result,dayComparison(d,mode));return show();}
  if(compareChoice==='none'){result.comparisonNotice='已關閉比較。';return show();}
  if(compareChoice==='saved'){
   result.comparison=(mode===(selectedBundle.source||'starmoe')?selectedBundle.comparison:d.comparison)||null;
@@ -81,7 +137,7 @@ function comparedView(open=false){
 }
 $('compareBase').addEventListener('change',()=>{compareChoice=$('compareBase').value;compareConfirmed='';comparedView(true);});
 
-function render(d,id=null){if(!d)return;if(viewedHistoryId!==id){if(compareConfirmed)compareChoice='auto';compareConfirmed='';}viewedHistoryId=id;selectedBundle=d;remember(d);refreshBar();refreshComparisonOptions();comparedView();}
+function render(d,id=null){if(!d)return;if(viewedHistoryId!==id){if(compareConfirmed)compareChoice='daily';compareConfirmed='';}viewedHistoryId=id;selectedBundle=d;remember(d);refreshBar();refreshComparisonOptions();comparedView();}
 $('sourceMode').addEventListener('change',()=>{comparedView();});
 $('saveMerge').addEventListener('click',async()=>{if(busy||!window.privateCloud?.ready()||!sourceCache.haneoka||!sourceCache.starmoe)return;busy=true;try{if(differentAccounts(sourceCache.haneoka,sourceCache.starmoe))throw Error('玩家 ID 不一致，禁止合併。');if(!confirmSame(sourceCache.haneoka,sourceCache.starmoe))return;const id=identity(sourceCache.haneoka)||identity(sourceCache.starmoe);const next={haneoka:bindAccount(sourceCache.haneoka,id),starmoe:bindAccount(sourceCache.starmoe,id)};const d=compose(next);compareSnapshot(d,selectedBundle);await window.privateCloud.save(d);}catch(e){$('error').textContent='整合儲存失敗：'+e.message;}finally{busy=false;}});
 async function load(f){if(!f||busy||!window.privateCloud?.ready())return;busy=true;const ticket=++serial;$('error').textContent='';try{if(f.size>32*1024*1024)throw Error('檔案超過 32 MB。');const raw=JSON.parse((await f.text()).replace(/^\uFEFF/,''));if(ticket!==serial)return;let d=parse(raw);const k=d.source;let next={...sourceCache};const conflicts=Object.values(next).some(v=>differentAccounts(d,v));if(conflicts){if(!confirm('此檔的玩家 ID 與目前資料不同。要另存新帳號的獨立快照嗎？原有雲端歷史紀錄不會刪除，也不會合併。'))return;next={};}
@@ -91,7 +147,8 @@ async function load(f){if(!f||busy||!window.privateCloud?.ready())return;busy=tr
  d=carryCounters(d,old);next[k]=cleanSource(d);const merged=compose(next);if(!conflicts)compareSnapshot(merged,selectedBundle||current);await window.privateCloud.save(merged);if(ticket===serial)sourceCache=next;}catch(e){if(ticket===serial)$('error').textContent='無法匯入：'+(e?.message||String(e));}finally{busy=false;$('file').value=''}}
 window.musicPrivateUI={render,updateHistory(){if(selectedBundle&&refreshComparisonOptions())comparedView();},clear(){ sourceCache={};selectedBundle=null;$('reset').click(); },error(message){$('error').textContent=message;}};
 function resetEdition(){
- selectedBundle=null;viewedHistoryId=null;compareChoice='auto';compareConfirmed='';historySignature='';historyIds='';
+ dayHistory.clear();
+ selectedBundle=null;viewedHistoryId=null;compareChoice='daily';compareConfirmed='';historySignature='';historyIds='';
  $('compareBase').replaceChildren();$('mergeBar').hidden=true;$('sourceDates').textContent='';
 }
 </script><script type="module" src="./private-cloud.js?v=2.13"></script></body></html>
