@@ -27,7 +27,7 @@
 .captain-tabs{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap}.captain-tabs button{flex:1 1 140px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);font-weight:600}.captain-tabs button.active{border-color:var(--accent);color:var(--accent);background:rgba(183,166,246,.13)}.captain-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.captain-band{border:1px solid var(--line);border-radius:11px;padding:13px;background:var(--panel2);min-width:0}.captain-band-head,.captain-best,.captain-step-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.captain-band-head h3{margin:0;font-size:15px}.captain-best{margin:10px 0;padding:9px 0;border-bottom:1px solid var(--line)}.captain-best>div{display:flex;flex-direction:column;min-width:0}.captain-best>div:last-child{text-align:right}.captain-best h4,.captain-best strong{font-size:20px;line-height:1.35;color:var(--accent);margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.captain-details summary{color:var(--accent);cursor:pointer;font-size:12px;margin-top:8px}.captain-candidate{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px}.captain-steps{margin:10px 0;padding-left:23px}.captain-steps li{padding:8px 0;border-bottom:1px solid var(--line)}.captain-steps li::marker{color:var(--accent);font-weight:700}.captain-step-head>strong:last-child{font-variant-numeric:tabular-nums;white-space:normal}.captain-note{margin:9px 0}.captain-band p{margin:8px 0 0}.captain-band-head .sub{white-space:nowrap}@media(max-width:650px){.captain-grid{grid-template-columns:minmax(0,1fr)}.captain-band{padding:10px}.captain-best h4,.captain-best strong{font-size:18px}.captain-candidate{gap:6px}}
 
 
-.captain-reward-controls{margin:8px 0 5px;max-width:580px;gap:8px}.captain-reward-controls label{flex:1 1 130px}.captain-reward-summary{margin:0 0 11px;color:var(--accent);font-variant-numeric:tabular-nums}.captain-overview-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:10px 0}.captain-overview-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:9px;padding:10px;background:var(--panel2);min-width:0}.captain-overview-row>div:first-child{min-width:0}.captain-overview-name{font-size:15px;color:var(--accent);font-weight:700;overflow-wrap:anywhere}.captain-overview-value{display:flex;flex-direction:column;align-items:flex-end;min-width:0;flex-shrink:0;text-align:right;font-variant-numeric:tabular-nums}.captain-overview-value strong{font-size:17px}.captain-overview-note{margin:8px 0 0}.captain-all-note{margin:10px 0 12px}.captain-all-note summary{color:var(--muted);cursor:pointer;font-size:12px}.captain-all-note p{margin:6px 0 0}.captain-overview-row .sub{font-size:11px}@media(max-width:650px){.captain-overview-list{grid-template-columns:1fr;gap:5px}.captain-overview-row{padding:7px 9px}.captain-overview-name{font-size:14px}.captain-reward-controls label{flex-basis:120px}.captain-overview-value strong{font-size:16px}}
+.captain-reward-controls{margin:8px 0 5px;max-width:580px;gap:8px}.captain-reward-controls label{flex:1 1 130px}.captain-reward-summary{margin:0 0 11px;color:var(--accent);font-variant-numeric:tabular-nums}.captain-overview-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px;margin:10px 0}.captain-overview-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:9px;padding:10px;background:var(--panel2);min-width:0}.captain-overview-row>div:first-child{min-width:0}.captain-overview-name{font-size:15px;color:var(--accent);font-weight:700;overflow-wrap:anywhere}.captain-overview-value{display:flex;flex-direction:column;align-items:flex-end;min-width:0;flex-shrink:0;text-align:right;font-variant-numeric:tabular-nums}.captain-overview-value strong{font-size:17px}.captain-overview-note{margin:8px 0 0}.captain-all-note{margin:10px 0 12px}.captain-all-note summary{color:var(--muted);cursor:pointer;font-size:12px}.captain-all-note p{margin:6px 0 0}.captain-overview-row .sub{font-size:11px}@media(max-width:650px){.captain-overview-list{grid-template-columns:1fr;gap:5px}.captain-overview-row{padding:7px 9px}.captain-overview-name{font-size:14px}.captain-reward-controls label{flex-basis:120px}.captain-overview-value strong{font-size:16px}}
 
 
 /* Desktop: keep the menu independently scrollable even in short dashboard iframes. */
@@ -51,6 +51,7 @@
 #daysEstimate .finish-list .songname{display:block}
 .source-note{margin:10px 0;color:var(--muted);font-size:13px;line-height:1.6}
 @media(max-width:760px){#dailyMinutes{font-size:16px}.finish-list li{gap:6px}}
+.captain-span{grid-column:1/-1;text-align:right}.captain-pair{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}.captain-pair .sub{white-space:nowrap}.captain-overview-row>div:first-child{overflow-wrap:anywhere}.captain-candidate{row-gap:2px}
 </style></head><body><div class="app"><aside class="sidebar"><div class="brand"><div class="brandmark">♪</div><div><strong>OUR NOTES</strong><small>MUSIC DASHBOARD</small></div></div><div><div class="navlabel">MUSIC LIBRARY</div><nav class="nav" id="nav" aria-label="主要功能"></nav></div><div class="sidebottom"><strong>OUR NOTES · INTL</strong><span id="sideDate"></span><br>個人報表 · All-in-one</div></aside><main class="main"><header class="topline"><div><div class="eyebrow" id="eyebrow"></div><h1 id="heading"></h1><p class="muted" id="description"></p></div><div class="date" id="date"></div></header><div id="view"></div><footer class="footer">支援 Haneoka 和 StarMoe 國際服匯出檔。封面採用 Moenotes 公開資源；歌曲封面於瀏覽器連線載入，若失敗則顯示音符。通關狀態碼 30 暫以 AP 表示，尚未獨立驗證；100 次任務只代表至少 100 次。所有統計均為該次匯出快照。原始 JSON 在瀏覽器內解析。</footer></main></div><dialog id="detail"><div class="dialogcontent" id="detailContent"></div></dialog><script id="data" type="application/json">__PLAYER_DATA__</script><script>
 'use strict';const privateEdition=__PRIVATE_EDITION__;const reportToken='__REPORT_TOKEN__';const reportSignal=(state,code)=>parent.postMessage({type:'our-notes-report',token:reportToken,state,code},'*');window.addEventListener('error',e=>{if(e.error||e.message)reportSignal('error',e.error?.name||'ScriptError');});window.addEventListener('unhandledrejection',e=>reportSignal('error',e.reason?.name||'PromiseError'));const D=JSON.parse(document.getElementById('data').textContent);const songs=D.songs,allSongs=[...songs,...D.extra],lookup=new Map(allSongs.map(s=>[s.id,s])),bands=new Map(D.bands.map(b=>[b.id,b])),diffs=['EASY','NORMAL','HARD','EXPERT'],rankNames=['C','B','A','S','SS'],comboNames=['25%','50%','75%','FC'];const $=s=>document.querySelector(s),fmt=n=>Number(n).toLocaleString('en-US'),sum=(a,fn)=>a.reduce((n,x)=>n+fn(x),0),count=(a,fn)=>a.filter(fn).length,escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),band=i=>bands.get(i)||bands.get(0),pct=(a,b)=>b?100*a/b:0,percent=(a,b)=>pct(a,b).toFixed(2)+'%',left=s=>s.progress===null?null:100-s.progress,ap=s=>count(s.status,x=>x===30),missing=s=>count(s.scoreRewards,x=>x===false)+sum(s.comboRewards,r=>count(r,x=>x===false)),scoreKnown=sum(songs,s=>count(s.scoreRewards,x=>typeof x==='boolean')),comboKnown=sum(songs,s=>sum(s.comboRewards,r=>count(r,x=>typeof x==='boolean'))),total=songs.length,valid=allSongs.filter(s=>s.progress!==null),clears=sum(valid,s=>s.progress),done=count(valid,s=>s.progress===100),goal=100*valid.length,apTotal=sum(songs,ap),scoreClaimed=sum(songs,s=>count(s.scoreRewards,Boolean)),comboClaimed=sum(songs,s=>sum(s.comboRewards,r=>count(r,Boolean))),ratingTotal=sum(D.ratings,r=>r.value),fmtScore=x=>x>0?fmt(x):'—';const state={page:D.comparisonOpen?'compare':'overview',band:'all',query:'',filter:'all',sort:'default',difficulty:'all',group:true};
 // Public chart metadata: https://bdon.moe/ja/music (2026-12-13), EASY / NORMAL / HARD / EXPERT.
@@ -296,11 +297,52 @@ function captainBandData(band){
  const rooms=bonds.map(bondToCap),known=rooms.filter(x=>x!=null).length;
  return {band,ids,bonds,rooms,known};
 }
+const CAPTAIN_LINKS=Array.from({length:CAPTAIN_VERTEX_COUNT},(_,i)=>
+ CAPTAIN_EDGES.flatMap(([a,b],j)=>a===i||b===i?[{j,partner:a===i?b:a}]:[]));
 function captainCandidates(rooms,reward=bondReward()){
- return Array.from({length:5},(_,i)=>{const shares=CAPTAIN_EDGES.map(([a,b],j)=>a===i||b===i?rooms[j]:undefined).filter(x=>x!==undefined);
-  const complete=shares.every(x=>x!=null),eligible=shares.filter(x=>x>0).length,full=shares.filter(x=>x>=reward).length;
-  return {i,complete,eligible,full,rounds:complete?Math.floor(Math.min(...shares)/reward):null,gain:complete?sum(shares,r=>Math.min(r,reward)):null,room:complete?sum(shares,r=>r):null};
- }).sort((a,b)=>Number(b.complete)-Number(a.complete)||(b.rounds??-1)-(a.rounds??-1)||(b.gain??-1)-(a.gain??-1)||(b.eligible-a.eligible)||(b.room??-1)-(a.room??-1)||a.i-b.i);
+ return CAPTAIN_LINKS.map((links,i)=>{
+  const shares=links.map(({j})=>rooms[j]);
+  if(shares.some(x=>x==null))return {i,complete:false,gain:null,rounds:null};
+  const active=shares.filter(x=>x>0);
+  const gain=sum(active,x=>Math.min(x,reward));
+  // The next live always counts when any EXP fits, even if it fills a partial slot.
+  const rounds=active.length?Math.max(1,Math.floor(Math.min(...active)/reward)):0;
+  return {i,complete:true,eligible:active.length,full:active.filter(x=>x>=reward).length,
+   rounds,gain,room:sum(active,x=>x)};
+ }).sort((a,b)=>Number(b.complete)-Number(a.complete)||b.gain-a.gain||b.rounds-a.rounds||
+   b.eligible-a.eligible||b.room-a.room||a.i-b.i);
+}
+function captainRate(c,reward){
+ const rate=100*c.gain/(4*reward);
+ if(rate>0&&rate<0.1)return '&lt;0.1%';
+ if(rate<100&&rate>99.9)return '&gt;99.9%';
+ return rate.toFixed(1).replace(/\.0$/,'')+'%';
+}
+function captainNext(data,best,reward){
+ const rooms=data.rooms.slice();
+ for(const {j} of CAPTAIN_LINKS[best.i])rooms[j]=Math.max(0,rooms[j]-best.rounds*reward);
+ const next=captainCandidates(rooms,reward)[0];
+ if(!next.gain)return '完成後全團羈絆皆達目前上限。';
+ const action=next.i===best.i?'繼續由原隊長帶隊':'換 '+escape(charName(data.ids[next.i]))+' 帶隊';
+ return '之後建議'+action+'，下一場可得 '+fmt(next.gain)+' EXP。';
+}
+function captainBestCard(data,head,reward,boost){
+ const cs=captainCandidates(data.rooms,reward),best=cs[0];
+ if(!best.gain)return '<article class="captain-band">'+head+'<p>全團羈絆已達目前上限，不需演出。</p></article>';
+ const entries=cs.map(c=>`<div class="captain-candidate"><span>${escape(charName(data.ids[c.i]))}</span>
+  <span class="sub">${c.eligible}/4 組有效</span><strong>${c.gain?fmt(c.gain)+' EXP':'已達上限'}</strong>
+  ${c.gain?'<span class="sub captain-span">'+captainRate(c,reward)+' · 可維持 '+fmt(c.rounds)+' 場（'+fmt(c.rounds*boost)+' 火）</span>':''}</div>`).join('');
+ const bonds=CAPTAIN_LINKS[best.i].map(({j,partner})=>{
+  const gain=Math.min(data.rooms[j],reward);
+  return `<div class="captain-pair"><span>${escape(charName(data.ids[partner]))}</span><span class="sub">${gain?'+'+fmt(gain)+' EXP':'已達上限'}</span></div>`;
+ }).join('');
+ return `<article class="captain-band">${head}
+  <div class="captain-best"><div><span class="sub">推薦隊長</span><h4>${escape(charName(data.ids[best.i]))}</h4></div>
+   <div><strong>${fmt(best.gain)} EXP／場</strong><span class="sub">${best.eligible}/4 組有效 · 利用率 ${captainRate(best,reward)}</span></div></div>
+  <p>可維持 <strong>${fmt(best.rounds)} 場</strong>（${fmt(best.rounds*boost)} 火）</p>
+  <p class="sub">${captainNext(data,best,reward)}</p>
+  <details class="captain-details"><summary>下一場的四組羈絆</summary>${bonds}</details>
+  <details class="captain-details"><summary>比較團內五位隊長</summary>${entries}</details></article>`;
 }
 // Exact integer minimization: min sum(x_i), subject to x_i+x_j >= ceil(room_ij/reward).
 // LP vertices are solved by enumerating the 5 active constraints in this tiny fixed graph.
@@ -349,7 +391,7 @@ function captainPlan(rooms,reward=bondReward()){
  const allocation=captainMinRounds(rooms.map(r=>Math.ceil(r/reward))),left=rooms.slice(),remaining=allocation.slice(),steps=[];
  let fullRounds=0,totalGain=0;
  while(remaining.some(n=>n>0)){
-  const scored=captainCandidates(left,reward).filter(c=>remaining[c.i]>0).sort((a,b)=>b.gain-a.gain||b.rounds-a.rounds||b.room-a.room||remaining[b.i]-remaining[a.i]||a.i-b.i);const c=scored[0];
+  const scored=captainCandidates(left,reward).filter(c=>remaining[c.i]>0).sort((a,b)=>b.gain-a.gain||(b.full===4?b.rounds-a.rounds:0)||b.room-a.room||remaining[b.i]-remaining[a.i]||a.i-b.i);const c=scored[0];
   const incident=CAPTAIN_EDGES.map(([a,b],j)=>a===c.i||b===c.i?j:-1).filter(j=>j>=0);
   // Batch consecutive identical marginal rewards, then reselect using the updated shared budgets.
   const positive=incident.map(j=>left[j]).filter(r=>r>0);const partial=positive.some(r=>r<reward);const n=partial?1:Math.min(remaining[c.i],...(positive.length?positive.map(r=>Math.floor(r/reward)):[remaining[c.i]]));
@@ -366,12 +408,7 @@ function captainPlannerContent(){
  const cards=CHAR_BANDS.slice(1).map((name,i)=>{
   const data=captainBandData(i+1),head='<div class="captain-band-head"><h3>'+escape(name)+'</h3><span class="sub">'+data.known+'/10 組上限已知</span></div>';
   if(data.known!==10)return '<article class="captain-band">'+head+'<p class="sub">角色等級或羈絆 EXP 缺少，無法可靠計算完整團體。</p></article>';
-  if(view==='best'){
-   const cs=captainCandidates(data.rooms,reward),best=cs[0],min=Math.min(...CAPTAIN_EDGES.map(([a,b],j)=>a===best.i||b===best.i?data.rooms[j]:Infinity));
-   const limiting=CAPTAIN_EDGES.flatMap(([a,b],j)=>data.rooms[j]===min?(a===best.i?[data.ids[b]]:b===best.i?[data.ids[a]]:[]):[]);
-   const entries=cs.map(c=>'<div class="captain-candidate"><span>'+escape(charName(data.ids[c.i]))+'</span><span class="sub">'+c.full+'/4 組滿額</span><strong>'+fmt(c.rounds)+' 場</strong></div>').join('');
-   return '<article class="captain-band">'+head+'<div class="captain-best"><div><span class="sub">推薦隊長</span><h4>'+escape(charName(data.ids[best.i]))+'</h4></div><div><strong>'+fmt(best.rounds)+' 場</strong><span class="sub">'+fmt(best.rounds*boost)+' 火 · 無浪費場數 · '+best.full+'/4 組滿額</span></div></div><p class="sub">'+(data.rooms.every(r=>r===0)?'全團羈絆均已達目前上限。':best.rounds>0?'最先達上限：'+limiting.map(charName).map(escape).join('、'):best.gain>0?'沒有四組都能滿額的隊長，目前每場最多可獲得 '+fmt(best.gain)+' EXP。':'目前無可增加的羈絆 EXP。')+'</p><details class="captain-details"><summary>比較團內五位隊長</summary>'+entries+'</details></article>';
-  }
+  if(view==='best')return captainBestCard(data,head,reward,boost);
   const key=data.band+':'+reward;let plan=captainPlanCache.get(key);if(!plan){plan=captainPlan(data.rooms,reward);captainPlanCache.set(key,plan);}
   if(!plan||plan.rounds===0)return '<article class="captain-band">'+head+'<p>全團羈絆已達目前上限，不需演出。</p></article>';
   const efficiency=100*plan.totalGain/(plan.rounds*reward*4),steps=plan.steps.map((step,j)=>{
@@ -380,7 +417,7 @@ function captainPlannerContent(){
   }).join('');
   return '<article class="captain-band">'+head+'<div class="captain-best"><div><span class="sub">至全團目前上限</span><h4>'+fmt(plan.rounds*boost)+' 火</h4></div><div><strong>'+fmt(plan.rounds)+' 場</strong><span class="sub">總 EXP 利用率 '+efficiency.toFixed(1)+'%</span></div></div><ol class="captain-steps">'+steps+'</ol><p class="sub">共增加 '+fmt(plan.totalGain)+' EXP；其中 '+fmt(plan.fullRounds)+' 場四組皆滿額。</p></article>';
  }).join('');
- return '<p class="sub captain-note">'+(view==='best'?'以四組每場全部取得 '+fmt(reward)+' EXP 為準，優先推薦可以連續滿額最多場的隊長。沒有四組皆滿額時顯示當場有效 EXP 最高者。':'全團 10 組羈絆共享進度；以最少場數達目前全部上限，再按每場有效 EXP 較高者排序換隊長。一段完成後依序進行，部分場次會因上限而不足四組滿額。')+'</p><div class="captain-grid">'+cards+'</div><p class="note captain-note">以目前匯入資料的角色等級與羈絆 EXP 固定估算；角色等級變動、跨團編組或高火數限制不納入。缺少任一組上限的團體不推測。</p>';
+ return '<p class="sub captain-note">'+(view==='best'?'依下一場四組羈絆實得 EXP 總和排名。同分時優先推薦可維持較久的隊長。已滿的配對計 0，接近上限的配對只計可增加的 EXP。':'全團 10 組羈絆共享進度；以最少場數達目前全部上限，再按每場有效 EXP 較高者排序換隊長。一段完成後依序進行，部分場次會因上限而不足四組滿額。')+'</p><div class="captain-grid">'+cards+'</div><p class="note captain-note">以目前匯入資料的角色等級與羈絆 EXP 固定估算；角色等級變動、跨團編組或高火數限制不納入。缺少任一組上限的團體不推測。</p>';
 }
 function captainRewardControls(){
  const options=(items,value)=>items.map(([v,label])=>'<option value="'+v+'"'+(String(v)===value?' selected':'')+'>'+label+'</option>').join('');
@@ -391,13 +428,18 @@ function captainOverviewContent(){
  const reward=bondReward(),boost=Number(bondState.boost);
  return '<div class="captain-overview-list">'+CHAR_BANDS.slice(1).map((band,i)=>{
   const d=captainBandData(i+1);if(d.known!==10)return '<div class="captain-overview-row"><div><strong>'+escape(band)+'</strong><div class="sub">上限資料不足（'+d.known+'/10）</div></div><div class="captain-overview-value">—</div></div>';
-  const c=captainCandidates(d.rooms,reward)[0],allMax=d.rooms.every(r=>r===0);
-  return '<div class="captain-overview-row"><div><strong>'+escape(band)+'</strong><div class="captain-overview-name">'+(allMax?'全團已達上限':escape(charName(d.ids[c.i])))+'</div></div><div class="captain-overview-value"><strong>'+fmt(c.rounds)+' 場</strong><span class="sub">'+fmt(c.rounds*boost)+' 火'+(c.rounds===0&&!allMax?' · '+c.full+'/4 組滿額':'')+'</span></div></div>';
- }).join('')+'</div><p class="sub captain-overview-note">四組羈絆皆完整獲得 EXP 的連續場數；以目前角色等級上限估算。'+(boost>=6&&boost<=9?' 此火數倍率為推算。':'')+'</p>';
+  const c=captainCandidates(d.rooms,reward)[0];
+  const value=c.gain?`<strong>${fmt(c.gain)} EXP／場</strong>
+   <span class="sub">${c.eligible}/4 組有效 · ${captainRate(c,reward)}</span>
+   <span class="sub">可維持 ${fmt(c.rounds)} 場 · ${fmt(c.rounds*boost)} 火</span>`:'—';
+  return `<div class="captain-overview-row"><div><strong>${escape(band)}</strong>
+   <div class="captain-overview-name">${c.gain?escape(charName(d.ids[c.i])):'全團已達上限'}</div></div>
+   <div class="captain-overview-value">${value}</div></div>`;
+ }).join('')+'</div><p class="sub captain-overview-note">推薦下一場羈絆 EXP 總和最高的隊長。可維持場數指連續帶隊、每場仍能取得相同 EXP 的場數。'+(boost>=6&&boost<=9?' 此火數倍率為推算。':'')+'</p>';
 }
-function captainOverviewPanel(){if(!D.growth)return '';return panel('各團最佳隊長 · 無浪費場數',captainRewardControls()+'<div id="captainOverviewContent" aria-live="polite">'+captainOverviewContent()+'</div>','<button class="linkbtn" data-page="bond" data-captain-open="best">完整隊長規劃 →</button>');}
+function captainOverviewPanel(){if(!D.growth)return '';return panel('各團最佳隊長 · 效益最大化',captainRewardControls()+'<div id="captainOverviewContent" aria-live="polite">'+captainOverviewContent()+'</div>','<button class="linkbtn" data-page="bond" data-captain-open="best">完整隊長規劃 →</button>');}
 
-function captainPlannerPanel(){return panel('羈絆隊長規劃','<div class="captain-tabs" role="group" aria-label="隊長規劃方式"><button type="button" data-captain-view="best" aria-pressed="'+(bondState.captainView==='best')+'" class="'+(bondState.captainView==='best'?'active':'')+'">各團最佳隊長（無浪費場數）</button><button type="button" data-captain-view="sequence" aria-pressed="'+(bondState.captainView==='sequence')+'" class="'+(bondState.captainView==='sequence'?'active':'')+'">各團隊長順序</button></div>'+captainRewardControls()+'<div id="captainPlannerContent" aria-live="polite">'+captainPlannerContent()+'</div><details class="captain-all-note"><summary>火數與場次估算說明</summary><p id="bondRoundNote" class="note">'+bondRoundNote()+'</p></details>');}
+function captainPlannerPanel(){return panel('羈絆隊長規劃','<div class="captain-tabs" role="group" aria-label="隊長規劃方式"><button type="button" data-captain-view="best" aria-pressed="'+(bondState.captainView==='best')+'" class="'+(bondState.captainView==='best'?'active':'')+'">各團最佳隊長 · 效益最大化</button><button type="button" data-captain-view="sequence" aria-pressed="'+(bondState.captainView==='sequence')+'" class="'+(bondState.captainView==='sequence'?'active':'')+'">各團隊長順序</button></div>'+captainRewardControls()+'<div id="captainPlannerContent" aria-live="polite">'+captainPlannerContent()+'</div><details class="captain-all-note"><summary>火數與場次估算說明</summary><p id="bondRoundNote" class="note">'+bondRoundNote()+'</p></details>');}
 
 function bondPage(){
  if(!D.growth)return '<p class="note">此快照未提供 Haneoka 角色與羈絆 EXP。</p>';

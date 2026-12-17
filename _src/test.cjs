@@ -57,6 +57,50 @@ for(const edition of ['public','private']){
  const script=app('TEMPLATE').match(/<script>\s*([\s\S]*?)<\/script>/)[1];
  const view=ctx(data), report=code=>run(code,view);
  report(script);
+ // One blocked link per candidate or more. Each room belongs to both ends.
+ view.rooms=[0,25000,37500,50000,0,0,0,0,0,0];
+ const best=plain(report('captainCandidates(rooms,12500)[0]'));
+ assert.deepEqual([best.i,best.eligible,best.gain,best.rounds],[0,3,37500,2]);
+ assert.equal(report('captainRate(captainCandidates(rooms,12500)[0],12500)'),'75%');
+ const overviewTest=ctx(data);
+ run(script,overviewTest);
+ overviewTest.rooms=view.rooms;
+ run('captainBandData=()=>({known:10,ids:[1,2,3,4,5],rooms})',overviewTest);
+ for(const fn of ['captainOverviewContent()', 'captainPlannerContent()']){
+  const result=run(fn,overviewTest);
+  assert.match(result,/37,500 EXP／場/);
+  assert.match(result,/3\/4 組有效/);
+  assert.match(result,/75%/);
+  assert.match(result,/2 場/);
+  assert.doesNotMatch(result,/無浪費場數|(?:^|\D)0 場/);
+ }
+ const cardForRooms=()=>report('captainBestCard({rooms,ids:[1,2,3,4,5]},"",12500,5)');
+ assert.match(cardForRooms(),/37,500 EXP／場/);
+ assert.match(cardForRooms(),/2 場.*10 火/);
+ assert.match(cardForRooms(),/25,000 EXP。/);
+ view.rooms=[0,1,37500,50000,0,0,0,0,0,0];
+ assert.equal(report('captainCandidates(rooms,12500)[0].gain'),25001);
+ assert.equal(report('captainCandidates(rooms,12500)[0].rounds'),1);
+ view.rooms=[1,...Array(9).fill(0)];
+ assert.match(cardForRooms(),/1 EXP／場/);
+ assert.match(cardForRooms(),/&lt;0.1%/);
+ assert.equal(report('captainRate({gain:49999},12500)'),'&gt;99.9%');
+ assert.match(cardForRooms(),/1 場/);
+ view.rooms=Array(10).fill(0);
+ assert.match(cardForRooms(),/全團羈絆已達目前上限/);
+ assert.doesNotMatch(cardForRooms(),/推薦隊長/);
+ // First captain can keep earning longer but the second earns more next live.
+ view.rooms=[0,100000,100000,0,12500,12500,12500,0,0,0];
+ assert.equal(report('captainCandidates(rooms,12500)[0].i'),1);
+ view.rooms=[0,100000,100000,0,12500,12500,0,0,0,0];
+ assert.equal(report('captainCandidates(rooms,12500)[0].i'),0);
+ for(let fire=0;fire<=10;fire++)for(const rank of ['SS','S','A','B','C','D']){
+  const reward=report('bondReward("'+rank+'","'+fire+'")');
+  view.rooms=[0,2*reward,3*reward+1,4*reward,0,0,0,0,0,0];
+  const top=plain(report('captainCandidates(rooms,'+reward+')[0]'));
+  assert.deepEqual([top.gain,top.rounds],[3*reward,2]);
+ }
+
  assert.deepEqual(plain(report('dailyPlan(2).queue.map(s=>s.id)')),[100002]);
  assert.deepEqual(plain(report('dailyPlan(4).queue.map(s=>s.id)')),[100002,100001]);
  assert.equal(report('dailyPlan(4).plays'),2);
