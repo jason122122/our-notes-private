@@ -1,0 +1,97 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="dark"><title>Our Notes · Private Dashboard</title><style>@@SHELL_CSS@@[hidden]{display:none!important}.private-login{max-width:480px;margin:48px auto;padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}.private-login input,.history select{background:#272733;color:inherit;border:1px solid var(--line);border-radius:9px;padding:12px;font:inherit;min-width:0}.private-login input{display:block;width:100%;margin:6px 0 14px}.private-login button{width:100%}.history{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--panel)}.history select{flex:1;min-width:150px}.history .small{flex-basis:100%}.private-status{padding:6px 12px;color:var(--muted);font-size:13px}.shell.loaded .history{flex-shrink:0}@media(max-width:600px){.private-login{margin:20px 12px}.history button{padding:8px 10px}}
+@media(min-width:761px){#historyBar select{flex:1 1 200px}#historyBar label{white-space:nowrap}}
+</style></head><body><div class="shell" id="shell"><header class="top"><span class="mark">♪</span><div><div class="brand">OUR NOTES</div><div class="small">PRIVATE V2.17 · INTL</div></div><div class="spacer"></div><span class="small" id="fileinfo"></span><button id="txt" hidden>下載 TXT</button><button id="csv" hidden>歌曲 CSV</button><button id="chartcsv" hidden>譜面 CSV</button><button id="replace" hidden>匯入更新 JSON</button><button id="retryReport" hidden>重新載入報表</button><button id="reset" hidden>返回匯入</button><button id="logout" hidden>登出</button><button id="mobileMenu" type="button" aria-expanded="false" aria-controls="mobilePanel">管理 ☰</button></header><section id="mobilePanel" aria-label="資料與工具管理" hidden><div class="mobile-panel-heading">資料與工具<button id="mobileClose" type="button">收合 ×</button></div><div id="mobileActions"></div></section><section id="login" class="private-login"><div class="eyebrow">OWNER ONLY</div><h1>私人音樂資料庫</h1><p>登入後查看你的跨裝置同步紀錄。</p><form id="loginForm"><label for="email">電子郵件</label><input id="email" type="email" autocomplete="username" required><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" required><button class="primary" id="signIn" disabled>登入</button></form><p id="authMessage" role="status">正在檢查設定…</p></section><div class="history" id="historyBar" hidden><label for="historySelect">歷史紀錄（本次）</label><select id="historySelect" aria-label="歷史紀錄"></select><button id="latest">最新</button><button id="deleteRecord">刪除選取紀錄</button><label for="compareBase">比較基準</label><select id="compareBase" aria-label="比較基準"><option value="auto">自動：上一筆可核對紀錄</option></select><span class="small">顯示最近 100 筆；選擇本次紀錄與比較基準即可重算淨差，無須匯入。舊版單來源快照可各選一次，再按「儲存整合」。</span></div><div id="mergeBar" class="history" hidden><label for="sourceMode">資料檢視</label><select id="sourceMode"><option value="merged">整合資料</option><option value="haneoka">Haneoka</option><option value="starmoe">StarMoe</option></select><button id="saveMerge" hidden>儲存整合</button><span id="sourceDates" class="small"></span></div><div id="syncStatus" class="private-status" role="status" hidden></div><main class="welcome" id="welcome" hidden><div class="eyebrow">YOUR MUSIC, YOUR PROGRESS</div><h1>匯入遊戲資料，<br>探索你的樂曲進度。</h1><p>適用 StarMoe Box 與 Haneoka 國際服 JSON（自動辨識）。依序匯入同一遊戲帳號的兩種資料，會各自保留最新快照並整合；原始 JSON 不會上傳。</p><div class="download-guide" style="margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:12px;text-align:left"><strong>兩種匯出來源皆可</strong><p style="margin:8px 0">登入 StarMoe 通行證，匯出國際服 StarMoe Box JSON，或從 Haneoka 匯出國際服遊戲存檔，再回到本站匯入。原始 JSON 只在你的瀏覽器內解析。</p><a href="https://bdon.moe/zh-tw/" target="_blank" rel="noopener noreferrer" style="color:#b7a6f6">前往 bdon.moe ↗</a>　<a href="https://haneoka.com/intl/zh-TW/" target="_blank" rel="noopener noreferrer" style="color:#b7a6f6">前往 Haneoka ↗</a></div><div class="drop" id="drop"><div class="uploadicon" aria-hidden="true">⇧</div><h2>選擇 StarMoe / Haneoka JSON</h2><p>拖曳檔案到這裡，或點擊下方按鈕（檔案上限 32 MB）</p><button class="primary" id="choose">選擇 JSON 檔案</button></div><div class="features"><div class="feature"><strong>百次通關</strong><span class="small">封面、進度、剩餘次數</span></div><div class="feature"><strong>FC / AP</strong><span class="small">各難度達成狀態</span></div><div class="feature"><strong>最高分 / Rating</strong><span class="small">樂團分類與比較</span></div><div class="feature"><strong>獎勵收集</strong><span class="small">分數與 Combo 獎勵</span></div><div class="feature"><strong>演出統計</strong><span class="small">實際通關、分難度、FC/AP*</span></div><div class="feature"><strong>TXT / CSV 匯出</strong><span class="small">百次通關與譜面明細</span></div></div><p class="privacy">隱私：原始 JSON 不上傳；僅分析後的音樂及養成統計儲存至 Firestore（不含玩家 ID、道具庫存或原始存檔）。不得使用未設定安全規則的資料庫。封面會向 assets.bdon.moe 請求公開圖檔。新曲如未收錄將顯示 ID。非官方工具。</p></main><p id="error" class="error" role="alert"></p><input class="sr" id="file" type="file" accept=".json,application/json" aria-label="選擇 StarMoe / Haneoka JSON" tabindex="-1"><div class="report-state" id="reportState" role="status" aria-live="polite" hidden><span id="reportStateText"></span><button type="button" id="reportTryAgain" hidden>重新載入報表</button></div><iframe id="frame" title="個人樂曲統計" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" hidden></iframe></div><script>
+@@ENGINE@@
+window.privateCloud=null;
+let sourceCache={},selectedBundle=null,busy=false;
+
+
+function cleanSource(d){const {sources,sourceDates,comparison,...rest}=d;return {...rest,source:d.source||'starmoe'};}
+function parts(d){if(!d)return {};if(d.source==='merged')return Object.fromEntries(['haneoka','starmoe'].filter(k=>d.sources?.[k]&&Array.isArray(d.sources[k].songs)).map(k=>[k,cleanSource(d.sources[k])]));return {[d.source||'starmoe']:cleanSource(d)};}
+// Unknown legacy IDs must be explicitly confirmed before combining or inheriting data.
+function confirmSame(a,b){if(!a||!b)return true;if(differentAccounts(a,b))return false;if(identity(a)&&identity(b))return true;return confirm('至少一份資料沒有可核對的玩家 ID（可能是舊版快照）。請確認兩份資料屬於同一遊戲帳號；若不確定，請取消，重新匯入原始檔。');}
+function bindAccount(a,id){return !a||!id||identity(a)?a:{...a,confirmedProfileId:id};}
+function remember(d){const incoming=parts(d),known=Object.values(incoming).map(identity).filter(Boolean);if(new Set(known).size>1){sourceCache={};return;}if(known.length&&Object.values(sourceCache).some(v=>identity(v)&&identity(v)!==known[0]))sourceCache={};for(const [k,v] of Object.entries(incoming)){if(!['haneoka','starmoe'].includes(k))continue;const old=sourceCache[k],a=sourceStamp(v),b=sourceStamp(old);if(old&&identity(old)&&!identity(v))continue;if(!old||(a==null&&b==null)||(a!=null&&(b==null||a>=b)))sourceCache[k]=v;}}
+function carryCounters(d,old){if(d.source!=='haneoka'||d.hasCounters||!old||differentAccounts(d,old)||!old.songs.some(s=>s.clearCount!=null||s.byDiff?.some(x=>x!=null))&&old.liveTotals?.clear==null)return d;
+ const map=new Map(old.songs.map(s=>[s.id,s])),fields=['progress','clearCount','fcCount','apCount','byDiff','rawModeCounts'];const songs=d.songs.map(s=>{const prev=map.get(s.id);if(!prev)return s;return {...s,...Object.fromEntries(fields.map(k=>[k,prev[k]??null]))};});for(const prev of old.songs)if(!songs.some(s=>s.id===prev.id))songs.push({...prev,status:Array(4).fill(null),scores:Array(4).fill(null),high:0});
+ const counterDate=old.counterDate||old.date;return {...d,songs,liveTotals:old.liveTotals,counterDate,hasCounters:false,warnings:[`本次未提供計數器；保留同帳號 ${counterDate} 的通關、FC/AP 及分難度計數（非本次即時數字）。`,...d.warnings.filter(x=>!x.startsWith('此 Haneoka 檔案未提供'))]};}
+function compose(p){const h=p.haneoka,s=p.starmoe;if(!h||!s)return h||s;if(differentAccounts(h,s))throw Error('玩家 ID 不一致，禁止合併。');const hd=sourceStamp(h),sd=sourceStamp(s),hNew=sd==null||hd!=null&&hd>=sd,first=hNew?h:s,second=hNew?s:h;
+ const map=d=>new Map([...d.songs,...(d.extra||[])].map(x=>[Number(x.id),x]));const hm=map(h),sm=map(s),ids=[...new Set([...hm.keys(),...sm.keys()])].sort((a,b)=>a-b);const songs=[],extra=[];let conflicts=0;
+ const counterMs=h.counterDate&&h.counterDate!==h.date?sourceStamp({date:h.counterDate}):hd;const hProgressNew=sd==null||counterMs!=null&&counterMs>=sd;
+ for(const id of ids){const a=hm.get(id),b=sm.get(id),newer=hNew?a:b,older=hNew?b:a,choose=(k)=>newer?.[k]??older?.[k]??null,arr=k=>[0,1,2,3].map(i=>newer?.[k]?.[i]??older?.[k]?.[i]??null);const progress=hProgressNew?(a?.progress??b?.progress??null):(b?.progress??a?.progress??null);if(a?.progress!=null&&b?.progress!=null&&(hProgressNew?a.progress<b.progress:b.progress<a.progress))conflicts++;const r={...older,...newer,id,progress,clearCount:a?.clearCount??null,fcCount:a?.fcCount??null,apCount:a?.apCount??null,byDiff:a?.byDiff??[null,null,null,null],rawModeCounts:a?.rawModeCounts??Array.from({length:3},()=>[null,null,null,null]),scores:arr('scores'),status:arr('status'),scoreRewards:b?.scoreRewards??Array(5).fill(null),comboRewards:b?.comboRewards??Array.from({length:4},()=>Array(4).fill(null)),unlock:b?.unlock??null,favorites:b?.favorites??null,progressSource:progress==null?null:hProgressNew?(a?.progress!=null?'haneoka':'starmoe'):(b?.progress!=null?'starmoe':'haneoka')};r.high=Math.max(0,...r.scores.map(x=>x??0),choose('high')??0);r.noResult=Boolean((!a||a.noResult)&&(!b||b.noResult));if(r.noResult)extra.push(r);else songs.push(r);}
+ const warnings=[`整合報表非同一時間的同步快照：Haneoka ${h.date}；StarMoe ${s.date}。實際通關、FC/AP、養成採 Haneoka；Rating、獎勵與每日任務計數採 StarMoe；共同欄位逐項優先使用較新且存在的值，不加總。`,...(h.warnings||[]).filter(x=>!x.startsWith('Haneoka：')),...(s.warnings||[])];warnings.push('FC/AP 計數 77/78 與狀態碼 30 均屬暫定解讀；未知獎勵不算未領取。');if(hd==null||sd==null)warnings.push('至少一個來源日期不明；共同欄位優先使用日期已知的來源（皆未知時以 Haneoka 優先）。');if(conflicts)warnings.push(`${conflicts} 首較新的百次計數比舊資料低，依較新值顯示；請確認是否為同一遊戲帳號。`);
+ return {source:'merged',profileId:identity(h)||identity(s),counterDate:h.counterDate??(h.liveTotals?.clear!=null?h.date:null),date:first.date,exportMs:sourceStamp(first),sourceDates:{haneoka:h.date,starmoe:s.date},sources:{haneoka:cleanSource(h),starmoe:cleanSource(s)},songs,extra,bands:BANDS,ratings:s.ratings,daily:s.daily,warnings,unknown:s.unknown,growth:h.growth,liveTotals:h.liveTotals};
+}
+function refreshBar(){const p=parts(selectedBundle);$('mergeBar').hidden=!selectedBundle;const select=$('sourceMode');for(const o of select.options)o.disabled=o.value==='merged'?selectedBundle?.source!=='merged':!p[o.value];select.value=selectedBundle?.source||'starmoe';$('sourceDates').textContent=['haneoka','starmoe'].map(k=>sourceLabel(k)+'：'+(p[k]?.date||'此快照未包含')).join('　|　')+'　｜ 已讀取可整合：'+Object.keys(sourceCache).map(k=>sourceLabel(k)+' '+sourceCache[k].date).join(' / ');$('sourceDates').textContent+=' ｜ 玩家：'+(identity(selectedBundle)||Object.values(p).map(identity).find(Boolean)||'未核對')+' ｜ 計數日期：'+(selectedBundle?.counterDate||p.haneoka?.counterDate||'未提供');$('saveMerge').hidden=!(sourceCache.haneoka&&sourceCache.starmoe)||differentAccounts(sourceCache.haneoka,sourceCache.starmoe);}
+// History comparison is calculated from read-only snapshots, not the source cache.
+let viewedHistoryId=null,compareChoice='auto',compareConfirmed='',historySignature='',historyIds='';
+function comparisonIds(d){return new Set([identity(d),...Object.values(d?.sources||{}).map(identity)].filter(Boolean));}
+function accountRelation(a,b){const x=comparisonIds(a),y=comparisonIds(b);if(x.size>1||y.size>1||(x.size&&y.size&&[...x][0]!==[...y][0]))return 'different';return x.size&&y.size?'same':'unknown';}
+function historyRows(){return window.privateCloud?.getHistory?.()||[];}
+function comparisonView(d,mode){return !d?null:mode==='merged'?d:(d.source||'starmoe')===mode?d:parts(d)[mode]||null;}
+function readHistory(id){try{return window.privateCloud?.readSnapshot?.(id)||null;}catch(e){return null;}}
+function refreshComparisonOptions(){
+ const history=historyRows(),el=$('compareBase'),ids=history.map(r=>r.id);
+ if(!['auto','saved','none'].includes(compareChoice)&&(!ids.includes(compareChoice)||compareChoice===viewedHistoryId)){compareChoice='auto';compareConfirmed='';}
+ const signature=JSON.stringify([viewedHistoryId,history.map(r=>[r.id,r.label])]);
+ if(signature===historySignature&&el.value===compareChoice)return false;
+ const changed=ids.join('|')!==historyIds;
+ historySignature=signature;historyIds=ids.join('|');
+ el.replaceChildren();
+ for(const [value,label] of [['auto','自動：上一筆可核對紀錄'],['saved','儲存當時的比較'],['none','不比較'],...history.filter(r=>r.id!==viewedHistoryId).map(r=>[r.id,r.label])]){
+  const o=document.createElement('option');o.value=value;o.textContent=label;el.append(o);
+ }
+ el.value=compareChoice;
+ return changed;
+}
+function comparisonPairKey(){return [viewedHistoryId,compareChoice].join('|');}
+function comparedView(open=false){
+ if(!selectedBundle)return;
+ const mode=$('sourceMode').value||selectedBundle.source||'starmoe',d=comparisonView(selectedBundle,mode);if(!d)return;
+ const result={...d,comparison:null,comparisonNotice:'',comparisonOpen:open};
+ const show=()=>display(result);
+ if(compareChoice==='none'){result.comparisonNotice='已關閉比較。';return show();}
+ if(compareChoice==='saved'){
+  result.comparison=(mode===(selectedBundle.source||'starmoe')?selectedBundle.comparison:d.comparison)||null;
+  result.comparisonNotice=result.comparison?'顯示儲存當下的比較結果。':'此快照或資料來源沒有儲存當時的比較結果；請另選一筆比較基準。';return show();
+ }
+ if(compareChoice==='auto'){
+  const rows=historyRows(),ix=comparisonIds(selectedBundle).size===1?rows.findIndex(r=>r.id===viewedHistoryId):-1;
+  for(const row of ix<0?[]:rows.slice(ix+1)){
+   const raw=readHistory(row.id),base=comparisonView(raw,mode);
+   if(!Array.isArray(base?.songs)||accountRelation(selectedBundle,raw)!=='same')continue;
+   const c=makeLiveComparison(d,base);if(c.matched||c.growth){result.comparison=c;return show();}
+  }
+  if(mode===(selectedBundle.source||'starmoe')&&selectedBundle.comparison){result.comparison=selectedBundle.comparison;result.comparisonNotice='未找到可自動核對的上一筆紀錄，暫顯示儲存當時的比較。';}
+  else result.comparisonNotice='沒有可自動核對且可比較的較舊紀錄。請在上方「比較基準」手動選取其他快照；舊版缺少玩家 ID 時需確認。';
+  return show();
+ }
+ const raw=readHistory(compareChoice),base=comparisonView(raw,mode);
+ if(!Array.isArray(base?.songs)){result.comparisonNotice='選取的基準未包含目前資料來源，請換一筆紀錄或切換資料檢視。';return show();}
+ const relation=accountRelation(selectedBundle,raw);
+ if(relation==='different'){result.comparisonNotice='兩筆快照玩家 ID 不一致，禁止比較。';return show();}
+ if(relation==='unknown'&&compareConfirmed!==comparisonPairKey()){
+  if(!open){compareChoice='none';$('compareBase').value='none';result.comparisonNotice='此基準缺少可核對的玩家 ID。請重新選取比較基準並確認兩份資料屬於同一遊戲帳號。';return show();}
+  if(!confirm('至少一份快照沒有可核對的玩家 ID（可能是舊版紀錄）。確認兩份快照屬於同一遊戲帳號？本次比較不會改動任何儲存紀錄。')){compareChoice='none';$('compareBase').value='none';result.comparisonNotice='已取消比較，請重新選取基準。';return show();}
+  compareConfirmed=comparisonPairKey();
+ }
+ result.comparison=makeLiveComparison(d,base);
+ if(relation==='unknown')result.comparisonNotice='玩家 ID 未能核對；依你的確認，僅進行本次比較。';
+ return show();
+}
+$('compareBase').addEventListener('change',()=>{compareChoice=$('compareBase').value;compareConfirmed='';comparedView(true);});
+
+function render(d,id=null){if(!d)return;if(viewedHistoryId!==id){if(compareConfirmed)compareChoice='auto';compareConfirmed='';}viewedHistoryId=id;selectedBundle=d;remember(d);refreshBar();refreshComparisonOptions();comparedView();}
+$('sourceMode').addEventListener('change',()=>{comparedView();});
+$('saveMerge').addEventListener('click',async()=>{if(busy||!window.privateCloud?.ready()||!sourceCache.haneoka||!sourceCache.starmoe)return;busy=true;try{if(differentAccounts(sourceCache.haneoka,sourceCache.starmoe))throw Error('玩家 ID 不一致，禁止合併。');if(!confirmSame(sourceCache.haneoka,sourceCache.starmoe))return;const id=identity(sourceCache.haneoka)||identity(sourceCache.starmoe);const next={haneoka:bindAccount(sourceCache.haneoka,id),starmoe:bindAccount(sourceCache.starmoe,id)};const d=compose(next);compareSnapshot(d,selectedBundle);await window.privateCloud.save(d);}catch(e){$('error').textContent='整合儲存失敗：'+e.message;}finally{busy=false;}});
+async function load(f){if(!f||busy||!window.privateCloud?.ready())return;busy=true;const ticket=++serial;$('error').textContent='';try{if(f.size>32*1024*1024)throw Error('檔案超過 32 MB。');const raw=JSON.parse((await f.text()).replace(/^\uFEFF/,''));if(ticket!==serial)return;let d=parse(raw);const k=d.source;let next={...sourceCache};const conflicts=Object.values(next).some(v=>differentAccounts(d,v));if(conflicts){if(!confirm('此檔的玩家 ID 與目前資料不同。要另存新帳號的獨立快照嗎？原有雲端歷史紀錄不會刪除，也不會合併。'))return;next={};}
+ const old=next[k],other=k==='haneoka'?'starmoe':'haneoka';if([old,next[other]].some(v=>v&&(!identity(v)||!identity(d)))&&!confirm('部分資料沒有可核對的玩家 ID。請確認本次匯入及將沿用的紀錄皆屬於同一遊戲帳號。'))return;
+ const id=identity(d)||identity(old)||identity(next[other]);d=bindAccount(d,id);if(next[other])next[other]=bindAccount(next[other],id);
+ const a=sourceStamp(d),b=sourceStamp(old);if(old&&a!=null&&b!=null&&a<b)throw Error('此檔比已讀取的同來源快照更舊，未覆蓋最新資料。若要回顧，請使用歷史紀錄。');if(old&&a==null&&b!=null)throw Error('新檔日期不明，無法安全取代已知日期的同來源資料。');
+ d=carryCounters(d,old);next[k]=cleanSource(d);const merged=compose(next);if(!conflicts)compareSnapshot(merged,selectedBundle||current);await window.privateCloud.save(merged);if(ticket===serial)sourceCache=next;}catch(e){if(ticket===serial)$('error').textContent='無法匯入：'+(e?.message||String(e));}finally{busy=false;$('file').value=''}}
+window.musicPrivateUI={render,updateHistory(){if(selectedBundle&&refreshComparisonOptions())comparedView();},clear(){ sourceCache={};selectedBundle=null;$('reset').click(); },error(message){$('error').textContent=message;}};
+function resetEdition(){
+ selectedBundle=null;viewedHistoryId=null;compareChoice='auto';compareConfirmed='';historySignature='';historyIds='';
+ $('compareBase').replaceChildren();$('mergeBar').hidden=true;$('sourceDates').textContent='';
+}
+</script><script type="module" src="./private-cloud.js?v=2.13"></script></body></html>
