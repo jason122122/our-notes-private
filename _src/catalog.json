@@ -99,6 +99,7 @@
   {"id": 100118, "title": "ノンブレス・オブリージュ", "band": 1, "art": "jkt_001_100118", "levels": [7, 14, 20, 26.5], "seconds": 131.0, "timing": "bgm", "mission": 950000115},
   {"id": 100119, "title": "反照は背理", "band": 4, "art": "jkt_004_100119", "levels": [9, 16, 23, 28], "seconds": 118, "timing": "reference", "mission": 950000133},
   {"id": 100120, "title": "叶有灯", "band": 1, "art": "jkt_001_100120", "levels": [6, 11, 15, 19], "seconds": 150, "timing": "reference", "mission": 950000134},
-  {"id": 100121, "title": "DIVINE", "band": 2, "art": "jkt_002_100121", "levels": [10, 15, 21, 29], "seconds": 98, "timing": "reference", "mission": null, "released": "2026-12-16T14:00:00+08:00"},
+  {"id": 100121, "title": "DIVINE", "band": 2, "art": "jkt_002_100121", "levels": [10, 15, 21, 29], "seconds": 98, "timing": "reference", "mission": 950000135, "released": "2026-12-16T14:00:00+08:00"},
+  {"id": 100122, "title": "ライド・オン・プライド！", "band": 5, "art": "jkt_005_100122", "levels": [8, 13, 19, 26], "seconds": 115, "timing": "reference", "mission": 950000136, "released": "2026-12-19T14:00:00+08:00"},
   {"id": 100201, "title": "世点彩", "band": 1, "art": "jkt_001_100201", "levels": [7, 13, 17, 24], "seconds": 89, "timing": "reference", "mission": 950000117}
 ]

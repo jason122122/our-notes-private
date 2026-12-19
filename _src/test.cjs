@@ -118,6 +118,31 @@ for(const edition of ['public','private']){
  })()`));
  app('delete starRaw._player._liveMusicResults[0]._receivedScoreSsReward');
  assert.equal(app('parse(starRaw).songs[0].scoreRewards[4]'),null);
+ // Ride on Pride! was playable in Challenge Live before general release.
+ const eventSave=save(true);
+ eventSave.savedAt='2026-12-19T06:05:00Z';
+ eventSave.player._liveMusicResults.push({_masterMusicId:100122});
+ eventSave.player._missionCounters.push({missionType:76,param1:100122,param2:0,progress:7});
+ c.eventRaw=eventSave;
+ const eventSong=plain(app('parse(eventRaw).songs.find(s=>s.id===100122)'));
+ assert.deepEqual([eventSong.title,eventSong.band,eventSong.progress],['ライド・オン・プライド！',5,7]);
+ assert.deepEqual(plain(app('EXPORT_CHART_LEVELS[100122]')),[8,13,19,26]);
+ assert.equal(report('songDuration({id:100122})'),115);
+ view.eventSong=eventSong;
+ const rowHTML=report('clearRow(eventSong)');
+ for(const label of ['ライド・オン・プライド！','一家Dumb Rock!','1:55','93','jkt_005_100122'])assert(rowHTML.includes(label),label);
+ assert.equal(report('remainingSeconds(eventSong)'),93*115);
+ assert.equal(app('makeLiveComparison(parse(eventRaw),now).newReleaseNet'),7);
+ assert.equal(app('makeLiveComparison(now,parse(eventRaw)).newReleaseNet'),-7);
+ assert.equal(app('makeLiveComparison(parse(eventRaw),parse({...raw,savedAt:"2026-12-19T06:01:00Z"})).newReleaseMatched'),0);
+ const eventBox=structuredClone(c.starRaw);
+ eventBox._player._liveMusicResults[0]._mLiveMusicId=100122;
+ eventBox._player._normalMissions=[{_masterId:950000135,_currentProgress:12},{_masterId:950000136,_currentProgress:7}];
+ c.eventBox=eventBox;
+ assert.equal(app('parse(eventBox).songs[0].progress'),7);
+ assert.equal(app('parse(eventBox).extra.find(s=>s.id===100121).progress'),12);
+ eventBox._player._normalMissions.pop();
+ assert.equal(app('parse(eventBox).songs[0].progress'),null);
  c.star=star;
  if(edition==='private'){
   assert.throws(()=>app('compose({haneoka:now,starmoe:{...star,profileId:"456"}})'),/ID/);
