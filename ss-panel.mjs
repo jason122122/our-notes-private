@@ -2,7 +2,7 @@ import {HANEOKA,DIFFS,loadGameCatalog,createEngine,buildInventory,selectSongs,ru
 const $=s=>document.getElementById(s);
 const fmt=n=>n==null?'—':Number(n).toLocaleString('en-US');
 const rateFmt=n=>n==null?'待計算':Number(n.toFixed(1))+'%';
-let state={snapshot:null,bundle:null,rows:[],busy:false,key:null,account:null,history:[],controller:null,generation:0,active:false,difficulty:3,error:'',catalog:null,stop:false};
+let state={snapshot:null,bundle:null,rows:[],busy:false,key:null,account:null,history:[],controller:null,generation:0,active:false,difficulty:3,error:'',catalog:null,checkingCache:false,fromCache:false};
 const DB='our-notes-ss-v1';
 function database(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('results',{keyPath:'key'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 async function dbAll(){const db=await database();try{return await new Promise((resolve,reject)=>{const q=db.transaction('results','readonly').objectStore('results').getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}finally{db.close();}}
@@ -22,7 +22,7 @@ function renderInsights(rows){
  const a=analyzeResults(rows,historyScores),ready=rows.length>0,avg=n=>a.comparable?fmt(Math.round(n/a.comparable)):'—';
  const values={ssEarned:a.earned,ssNewStable:a.stable,ssNewChance:a.possible,ssUnknown:a.unknown,ssImprove:a.improved,ssComparable:a.comparable,ssOldAvg:avg(a.oldTotal),ssNewAvg:avg(a.projectedTotal),ssDeltaAvg:a.comparable?signed(Math.round((a.projectedTotal-a.oldTotal)/a.comparable)):'—',ssRatingNow:fmt(a.currentRating),ssRatingTarget:a.meanCount?fmt(a.targetRating):'—',ssRatingDelta:a.meanCount?signed(a.targetRating-a.currentRating):'—'};
  for(const [k,v] of Object.entries(values))$(k).textContent=ready?v:'—';
- $('ssInsightNote').textContent=ready?'歷史分數未知 '+a.unknown+' 首；尚待判定 '+(a.pending+Math.max(0,(state.total??rows.length)-rows.length))+' 首。最高平均分完成 '+a.meanCount+'/'+(state.total||rows.length)+' 首（已驗證 '+a.meanProven+'）。'+(a.meanCount<(state.total||rows.length)?'目前 Rating 預估仍未完整。':''):'等待配隊結果';
+ $('ssInsightNote').textContent=ready?'歷史分數未知 '+a.unknown+' 首；尚待判定 '+(a.pending+Math.max(0,(state.total??rows.length)-rows.length))+' 首。最高平均分完成 '+a.meanCount+'/'+(state.total||rows.length)+' 首（已驗證 '+a.meanProven+'）。'+(a.meanCount<(state.total||rows.length)?'目前 Rating 預估仍未完整。':''):'按「開始計算」後才會搜尋配隊結果';
  const root=$('ssRatingRows'),opened=new Set(Array.from(root.querySelectorAll('details[open]')).map(e=>e.dataset.band));root.replaceChildren();
  if(!ready)return;
  const names=bandNames();
@@ -37,12 +37,12 @@ function updateComparison(){const el=$('ssCompare'),old=el.value;el.replaceChild
 function compareText(){const base=state.history.find(r=>r.key===$('ssCompare').value);if(!base||!state.rows.length)return '';const m=new Map(base.rows.map(x=>[x.songId,x]));let up=0,down=0,now=0,old=0,matched=0;for(const r of state.rows){const b=m.get(r.songId);if(!r.proven||!b?.proven||r.rate==null||b.rate==null)continue;matched++;if(r.rate>b.rate)up++;if(r.rate<b.rate)down++;if(r.rate===100)now++;if(b.rate===100)old++;}return '比較 '+matched+' 首已驗證歌曲｜穩定 SS '+(now-old>=0?'+':'')+(now-old)+' 首｜達標率上升 '+up+' 首、下降 '+down+' 首'+(base.release!==state.catalog?.identity?.releaseId?'｜遊戲資料版本不同，變化可能包含規則更新':'');}
 function render(){
  const snapshot=state.snapshot,rows=state.rows,s=summary(rows);
- $('ssState').textContent=state.busy?(state.stage==='mean'?'平均分':'SS')+' 計算中 '+(state.stage==='mean'?state.meanDone??0:rows.length)+'/'+(state.total||'…'):!snapshot?'需 Haneoka 存檔':state.error?'SS 計算有待處理':rows.length?'SS '+s.stable+' 首穩定':'尚未計算';
+ $('ssState').textContent=state.busy?(state.stage==='mean'?'平均分':'SS')+' 計算中 '+(state.stage==='mean'?state.meanDone??0:rows.length)+'/'+(state.total||'…'):!snapshot?'需 Haneoka 存檔':state.error?'SS 計算有待處理':rows.length?'SS '+s.stable+' 首穩定':state.checkingCache?'查找本機快取':'待手動計算';
  $('ssSnapshot').textContent=snapshot?'Haneoka 存檔 '+snapshot.date+' · '+(snapshot.growth?.members?.length??0)+' 張團員／'+(snapshot.growth?.supports?.length??0)+' 張快照':'請匯入包含卡片養成的 Haneoka JSON';
- $('ssStart').disabled=state.busy||!snapshot;$('ssStop').hidden=!state.busy;$('ssDiff').disabled=state.busy;$('ssExport').disabled=!rows.length;
+ $('ssStart').textContent=state.busy?'計算中…':rows.length?'重新計算':'開始計算';$('ssStart').disabled=state.busy||!snapshot;$('ssStop').hidden=!state.busy;$('ssDiff').disabled=state.busy;$('ssExport').disabled=!rows.length;
  $('ssStable').textContent=s.stable;$('ssPossible').textContent=s.possible;$('ssZero').textContent=s.zero;$('ssPending').textContent=s.pending+Math.max(0,(state.total??0)-rows.length);
  const verified=rows.filter(isVerified).length;
- $('ssStatus').textContent=state.busy?(state.stage==='mean'?'最高平均分搜尋中 '+(state.meanDone??0):'SS 達標率搜尋中 '+rows.length)+'/'+(state.total||'…')+' 首 · SS 已驗證 '+verified+' 首':state.error||(!snapshot?'此資料來源沒有卡片資料。請匯入 Haneoka JSON。':rows.length?'SS 完成 '+rows.length+' 首｜已驗證 '+verified+' 首｜最高平均分 '+rows.filter(r=>r.meanTeam?.mean!=null).length+' 首'+(verified<rows.length?'｜未驗證結果不可視為不可能達標':''):'準備開始運算');
+ $('ssStatus').textContent=state.busy?(state.stage==='mean'?'最高平均分搜尋中 '+(state.meanDone??0):'SS 達標率搜尋中 '+rows.length)+'/'+(state.total||'…')+' 首 · SS 已驗證 '+verified+' 首':state.error||(!snapshot?'此資料來源沒有卡片資料。請匯入 Haneoka JSON。':rows.length?(state.fromCache?'本機快取 · ':'')+'SS 完成 '+rows.length+' 首｜已驗證 '+verified+' 首｜最高平均分 '+rows.filter(r=>r.meanTeam?.mean!=null).length+' 首'+(verified<rows.length?'｜未驗證結果不可視為不可能達標':''):state.checkingCache?'正在查找本機快取，不會連線 Haneoka…':'尚未計算。按「開始計算」才會載入 Haneoka 資料與引擎。');
  $('ssStatus').classList.toggle('ss-error',!!state.error);$('ssProgressFill').style.width=state.total?Math.min(100,(rows.length+(state.meanDone??0))/(2*state.total)*100)+'%':'0%';
  $('ssCompareNote').textContent=compareText();
  if(!state.active)return;
@@ -79,34 +79,52 @@ function render(){
   d.append(body);const showImages=()=>{if(d.open)for(const img of d.querySelectorAll('img[data-src]'))if(!img.src)img.src=img.dataset.src;};d.addEventListener('toggle',showImages);list.append(d);showImages();
  }
 }
-function stop(){state.controller?.abort();state.controller=null;state.generation++;state.busy=false;}
+function stop(){state.controller?.abort();state.controller=null;state.generation++;state.busy=false;state.checkingCache=false;}
 async function setSnapshot(snapshot,bundle){
  const identity=snapshot?.profileId??snapshot?.confirmedProfileId??null;
  const marker=snapshot?JSON.stringify([identity,snapshot.date,snapshot.savedMs,snapshot.growth]):null;
  historyScores=historicalScores(snapshot,bundle);
  if(marker===state.marker){state.bundle=bundle;render();return;}
  stop();state.marker=marker;state.snapshot=snapshot?.growth?snapshot:null;state.bundle=bundle;state.rows=[];state.history=[];state.key=null;state.error='';state.total=0;state.meanDone=0;state.catalog=null;state.account=null;
- updateComparison();render();if(state.snapshot)await calculate(false);
+ state.fromCache=false;updateComparison();render();if(state.snapshot)await restoreCached();
 }
-async function calculate(force=false){
+async function prepareLocal(valid){
+ const {snapshot,difficulty}=state;
+ const identity=snapshot.profileId??snapshot.confirmedProfileId;
+ const account=identity?await sha(['intl',String(identity)]):null;
+ if(!valid())return null;
+ const localKey=await sha(['v2',account,snapshot.savedMs??snapshot.date,snapshot.growth,difficulty,(snapshot.songs??[]).map(x=>x.id)]);
+ // Private browsing may have empty or unavailable IndexedDB. Never fall back to a network calculation.
+ let history=[];try{history=await dbAll();}catch{}
+ if(!valid())return null;
+ state.account=account;state.history=history.filter(h=>account&&h.account===account).sort((a,b)=>b.storedAt-a.storedAt);
+ state.key=localKey;updateComparison();
+ return {snapshot,difficulty,localKey,cached:state.history.find(h=>h.key===localKey)};
+}
+async function restoreCached(){
+ stop();state.rows=[];state.total=0;state.meanDone=0;state.error='';state.key=null;state.account=null;state.history=[];state.catalog=null;state.fromCache=false;
+ updateComparison();
+ if(!state.snapshot){render();return;}
+ const generation=state.generation,valid=()=>generation===state.generation;
+ state.checkingCache=true;render();
+ try{
+  const local=await prepareLocal(valid);
+  if(!local||!valid())return;
+  const cached=local.cached;
+  if(cached?.rows?.length){state.rows=cached.rows;state.total=cached.rows.length;state.meanDone=cached.rows.filter(r=>r.meanTeam?.mean!=null).length;state.catalog={identity:{releaseId:cached.release}};state.fromCache=true;}
+ }catch{/* Failed local reads must not trigger computation. */}
+ finally{if(valid()){state.checkingCache=false;render();}}
+}
+// Invoked exclusively by the explicit Start / Recalculate button.
+async function calculate(){
  if(!state.snapshot||state.busy)return;
  const generation=++state.generation,controller=new AbortController(),signal=controller.signal;
- state.controller=controller;state.busy=true;state.error='';state.rows=[];state.total=0;state.meanDone=0;state.stage='ss';render();
+ state.controller=controller;state.busy=true;state.checkingCache=false;state.fromCache=false;state.error='';state.rows=[];state.total=0;state.meanDone=0;state.stage='ss';render();
  const valid=()=>generation===state.generation&&!signal.aborted;
  let engine;
  try{
-  const {snapshot,difficulty}=state;
-  const identity=snapshot.profileId??snapshot.confirmedProfileId;
-  const account=identity?await sha(['intl',String(identity)]):null;
-  if(!valid())return;state.account=account;
-  const localKey=await sha(['v2',state.account,snapshot.savedMs??snapshot.date,snapshot.growth,difficulty,(snapshot.songs??[]).map(x=>x.id)]);
-  // Local history is optional; private mode or storage limits do not block computation.
-  let history=[];try{history=await dbAll();}catch{}
-  if(!valid())return;
-  state.history=history.filter(h=>state.account&&h.account===state.account).sort((a,b)=>b.storedAt-a.storedAt);
-  state.key=localKey;updateComparison();
-  const cached=history.find(h=>h.key===localKey);
-  if(!force&&cached?.rows?.length&&cached.rows.every(r=>r.proven&&r.meanTeam?.proven)){state.rows=cached.rows;state.total=cached.rows.length;state.meanDone=cached.rows.length;state.catalog={identity:{releaseId:cached.release}};return;}
+  const local=await prepareLocal(valid);if(!local||!valid())return;
+  const {snapshot,difficulty,localKey}=local;
   $('ssStatus').textContent='載入 Haneoka 遊戲資料與計算引擎…';
   const catalog=await loadGameCatalog('intl',signal);if(!valid())return;
   state.catalog=catalog;
@@ -133,8 +151,8 @@ function exportCSV(){
  const blob=new Blob(['\uFEFF'+data.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=create('a');a.href=url;a.download='OurNotes_SS_'+DIFFS[state.difficulty]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 $('ssReportTab').addEventListener('click',()=>openTab(false));$('ssAnalysisTab').addEventListener('click',()=>openTab(true));
-$('ssStart').addEventListener('click',()=>calculate(true));$('ssStop').addEventListener('click',()=>{stop();state.error='已停止計算；目前顯示已取得的隊伍。';render();});$('ssExport').addEventListener('click',exportCSV);
-$('ssDiff').addEventListener('change',e=>{state.difficulty=Number(e.target.value);calculate(false);});for(const id of ['ssBand','ssFilter','ssSort','ssCompare'])$(id).addEventListener('change',render);$('ssSearch').addEventListener('input',render);
+$('ssStart').addEventListener('click',()=>calculate());$('ssStop').addEventListener('click',()=>{stop();state.error='已停止計算；目前顯示已取得的隊伍。';render();});$('ssExport').addEventListener('click',exportCSV);
+$('ssDiff').addEventListener('change',e=>{state.difficulty=Number(e.target.value);restoreCached();});for(const id of ['ssBand','ssFilter','ssSort','ssCompare'])$(id).addEventListener('change',render);$('ssSearch').addEventListener('input',render);
 for(const button of document.querySelectorAll('[data-ss-filter]'))button.addEventListener('click',()=>{$('ssBand').value='all';$('ssSearch').value='';$('ssFilter').value=button.dataset.ssFilter;$('ssSort').value=button.dataset.ssFilter==='improve'?'gain':'rate';render();$('ssRows').scrollIntoView({block:'start',behavior:'smooth'});});
-window.ssAnalysis={setSnapshot,clear(){stop();historyScores=new Map();state.meanDone=0;state.marker=null;state.snapshot=null;state.bundle=null;state.rows=[];state.history=[];state.total=0;state.error='';state.active=false;state.key=null;state.account=null;$('ssTabs').hidden=true;$('ssPanel').hidden=true;$('ssReportTab').setAttribute('aria-selected','true');$('ssAnalysisTab').setAttribute('aria-selected','false');render();},active:()=>state.active};
+window.ssAnalysis={setSnapshot,clear(){stop();state.fromCache=false;historyScores=new Map();state.meanDone=0;state.marker=null;state.snapshot=null;state.bundle=null;state.rows=[];state.history=[];state.total=0;state.error='';state.active=false;state.key=null;state.account=null;$('ssTabs').hidden=true;$('ssPanel').hidden=true;$('ssReportTab').setAttribute('aria-selected','true');$('ssAnalysisTab').setAttribute('aria-selected','false');render();},active:()=>state.active};
 if(window.pendingSS){const args=window.pendingSS;delete window.pendingSS;setSnapshot(...args);}
