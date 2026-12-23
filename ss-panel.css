@@ -1,0 +1,31 @@
+#ssTabs{display:flex;align-items:center;gap:7px;padding:8px 16px;border-bottom:1px solid var(--line);background:#17171e}
+#ssTabs[hidden],#ssPanel[hidden]{display:none!important}
+#ssTabs button{padding:6px 14px;font-size:13px}
+#ssTabs button[aria-selected=true]{background:var(--accent);color:#211b31;border-color:transparent;font-weight:750}
+#ssTabs .ss-state{margin-left:auto;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ssPanel{flex:1 1 0;min-height:0;overflow:auto;padding:20px 24px 32px;background:var(--bg)}
+.ss-inner{max-width:1160px;margin:auto}.ss-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ss-heading h2{font-size:25px;margin:0;line-height:1.2}.ss-heading .small{margin-top:4px}
+.ss-actions,.ss-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.ss-actions button,.ss-controls button{padding:7px 12px;font-size:13px}
+.ss-controls{padding:14px 0}.ss-controls label{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}
+.ss-controls select,.ss-controls input{font:inherit;min-width:0;max-width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--panel);color:inherit;box-sizing:border-box}
+.ss-controls input{flex:1 1 150px}
+.ss-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.ss-stat{border:1px solid var(--line);background:var(--panel);padding:12px 14px;border-radius:10px;min-width:0}
+.ss-stat span{display:block;color:var(--muted);font-size:12px}.ss-stat strong{display:block;font-size:29px;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:6px}.ss-good{color:#87d2a2}.ss-mid{color:#eac578}.ss-bad{color:#f0939a}
+.ss-progress{width:100%;height:5px;background:#343341;border-radius:5px;overflow:hidden;margin-top:10px}.ss-progress>div{height:100%;background:var(--accent);transition:width .2s ease}
+.ss-note{font-size:12px;color:var(--muted);margin:6px 0 8px}.ss-error{color:#f0939a;white-space:pre-wrap}
+.ss-result{border:1px solid var(--line);background:var(--panel);border-radius:10px;margin-bottom:7px;overflow:hidden}
+.ss-result summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:11px 13px;cursor:pointer;list-style:none}.ss-result summary::-webkit-details-marker{display:none}
+.ss-result summary::after{content:'›';font-size:21px;color:var(--muted)}.ss-result[open] summary::after{transform:rotate(90deg)}
+.ss-song-name{font-weight:650;overflow-wrap:anywhere}.ss-song-meta{display:block;color:var(--muted);font-size:12px}
+.ss-numeric{text-align:right;font-variant-numeric:tabular-nums}.ss-rate{font-size:19px;font-weight:750;white-space:nowrap}.ss-status{display:block;font-size:11px;color:var(--muted)}
+.ss-result-body{border-top:1px solid var(--line);padding:12px 13px}.ss-score-line{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}.ss-team{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}.ss-slot{min-width:0;border:1px solid var(--line);padding:8px;border-radius:8px;font-size:11px}.ss-slot b{display:block;font-size:12px;overflow-wrap:anywhere}.ss-slot span{display:block;color:var(--muted);overflow-wrap:anywhere}.ss-card-img{width:100%;max-width:104px;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#252433;display:block;margin:5px auto}
+.ss-attribution{font-size:11px;margin-top:14px;color:var(--muted)}.ss-attribution a{color:var(--accent)}
+@media(max-width:760px){
+ #ssTabs{padding:5px 8px;gap:5px}#ssTabs button{padding:5px 10px;font-size:12px}#ssTabs .ss-state{font-size:11px}
+ #ssPanel{padding:12px 10px 25px}.ss-heading h2{font-size:20px}.ss-heading{gap:8px}.ss-actions{width:100%}.ss-actions button{flex:1}.ss-summary{grid-template-columns:repeat(2,1fr);gap:6px}.ss-stat{padding:9px 10px}.ss-stat strong{font-size:24px}
+ .ss-controls{gap:6px;padding:7px 0}.ss-controls label{flex:1 1 auto}.ss-controls select{width:100%;font-size:14px}.ss-controls input{font-size:16px;flex:1 1 100%}
+ .ss-result summary{gap:8px;padding:9px}.ss-rate{font-size:17px}.ss-card-img{max-width:64px}.ss-team{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ss-slot:first-child{grid-column:1/-1}.ss-note{font-size:11px}
+}
