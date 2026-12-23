@@ -61,8 +61,8 @@ export function songThreshold(d,id){
   const row=d.liveTools.scoreRanks.find(r=>r.group===group&&r.liveScoreRank===7);
   return row?Number(row.requiredScore):null;
 }
-export function buildRequest(inventory,songs,limit=60000){
- return {...inventory,unknownPolicy:'min',goal:{kind:'score',songs,criterion:'mean',play:{great:0,good:0,bad:0,miss:0},challengeEventId:null,target:{kind:'at-least',rank:7}},constraints:{requiredMembers:[],excludedMembers:[],requiredSnaps:[],excludedSnaps:[],leader:null,bindings:[],noSnaps:false,minBonusPercent:null},k:1,timeLimitMs:limit};
+export function buildRequest(inventory,songs,limit=60000,objective='ss'){
+ return {...inventory,unknownPolicy:'min',goal:{kind:'score',songs,criterion:'mean',play:{great:0,good:0,bad:0,miss:0},challengeEventId:null,...(objective==='ss'?{target:{kind:'at-least',rank:7}}:{})},constraints:{requiredMembers:[],excludedMembers:[],requiredSnaps:[],excludedSnaps:[],leader:null,bindings:[],noSnaps:false,minBonusPercent:null},k:1,timeLimitMs:limit};
 }
 export async function createEngine(d,signal){
  const {createTeamBuilder}=await import('https://haneoka.org/tools/team-builder.js');
@@ -82,7 +82,7 @@ export function decodeResult(d,result,song){
  const title=meta?.musicTitle?.[0]??String(song.songId);
  const level=meta?.difficulty?.find(c=>c.difficulty===song.difficulty)?.displayLevel??null;
  const bandId=meta?.bandId??0;
- const base={songId:song.songId,difficulty:song.difficulty,title,bandId,level,threshold,proven:r?.proven===true&&!(result?.unknownCards?.length)};
+ const base={songId:song.songId,difficulty:song.difficulty,title,bandId,musicType:meta?.musicType??null,level,threshold,proven:r?.proven===true&&!(result?.unknownCards?.length)};
  if(!s||!s.ranks)return {...base,proven:false,rate:null,error:result?.error??'尚未取得可評估隊伍'};
  const total=Object.values(s.ranks).reduce((a,b)=>a+Number(b),0),passed=Object.entries(s.ranks).filter(([rank])=>Number(rank)>=7).reduce((a,[,b])=>a+Number(b),0);
  if(!(total>0))return {...base,proven:false,rate:null,error:'缺少達標統計'};
@@ -93,15 +93,15 @@ export function decodeResult(d,result,song){
  });
  return {...base,rate:100*passed/total,passed,total,mean:Math.round(s.mean),min:Math.round(s.min),max:Math.round(s.max),power:hit.power,cards};
 }
-export async function runSongs({engine,inventory,catalog,songs,signal,onProgress=()=>{},limit=60000,batchSize=12}){
+export async function runSongs({engine,inventory,catalog,songs,signal,onProgress=()=>{},limit=60000,batchSize=12,objective='ss'}){
  const rows=new Map();const key=x=>x.songId+':'+x.difficulty;
  async function runBatch(batch){
-  signal?.throwIfAborted();const out=await engine.run(buildRequest(inventory,batch,limit));
+  signal?.throwIfAborted();const out=await engine.run(buildRequest(inventory,batch,limit,objective));
   signal?.throwIfAborted();
   if(out.unknownCards?.length)throw Error('配隊引擎無法辨識 '+out.unknownCards.length+' 張卡片');
   if(out.stopReason==='error'&&!out.results?.length)throw Error(out.error??'Haneoka 計算失敗');
   for(const song of batch){const item=decodeResult(catalog,out,song),old=rows.get(key(song));
-   if(!old||item.proven||(!old.proven&&item.rate!==null&&(old.rate===null||item.rate>=old.rate)))rows.set(key(song),item);
+   if(!old||item.proven||(!old.proven&&item.rate!==null&&(old.rate===null||(objective==='mean'?(item.mean??-1)>=(old.mean??-1):item.rate>=old.rate))))rows.set(key(song),item);
   }
   onProgress(Array.from(rows.values()),songs.length);
  }
@@ -109,4 +109,46 @@ export async function runSongs({engine,inventory,catalog,songs,signal,onProgress
  // Retry incomplete results once, individually, without interpreting missing as 0%.
  for(const song of songs.filter(s=>!rows.get(key(s))?.proven))await runBatch([song]);
  return songs.map(s=>rows.get(key(s)));
+}
+
+// Compare across historical highest scores (all difficulties), never replace a better score.
+export function historicalScores(...sources){
+ const map=new Map();
+ for(const source of sources)for(const s of [...(source?.songs??[]),...(source?.extra??[])]){
+  if(s.noResult===true)continue;
+  const id=Number(s.id),scores=(s.scores??[]).filter(v=>v!=null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>=0).map(Number);
+  if(Number(s.high)>0)scores.push(Number(s.high));
+  if(scores.length)map.set(id,Math.max(map.get(id)??0,...scores));
+ }
+ return map;
+}
+export function analyzeResults(rows,history){
+ const result={earned:0,stable:0,possible:0,zero:0,unknown:0,pending:0,improved:0,comparable:0,oldTotal:0,meanTotal:0,projectedTotal:0,meanCount:0,meanProven:0,groups:[]};
+ const groups=new Map();
+ for(let band=1;band<=5;band++)for(let type=1;type<=5;type++)groups.set(band+':'+type,{band,type,current:0,target:0,oldSong:null,newSong:null,known:0});
+ for(const r of rows){
+  const known=history.has(r.songId),high=known?history.get(r.songId):null,mean=r.meanTeam?.mean??null;
+  if(!known||r.threshold==null)result.unknown++;
+  else if(high>=r.threshold)result.earned++;
+  else if(r.rate===100)result.stable++;
+  else if(r.rate>0)result.possible++;
+  else if(r.proven&&r.rate===0)result.zero++;
+  else result.pending++;
+  if(mean!=null){result.meanCount++;if(r.meanTeam.proven)result.meanProven++;}
+  if(known&&mean!=null){
+   result.comparable++;result.oldTotal+=high;result.meanTotal+=mean;result.projectedTotal+=Math.max(high,mean);
+   if(mean>high)result.improved++;
+  }
+  const g=groups.get(r.bandId+':'+r.musicType);
+  if(!g)continue;
+  if(known){g.known++;const rating=Math.floor(high/1000);if(rating>g.current){g.current=rating;g.oldSong=r.title;}}
+  if(known||mean!=null){
+   const rating=Math.floor(Math.max(high??0,mean??0)/1000);
+   if(rating>g.target){g.target=rating;g.newSong=r.title;}
+  }
+ }
+ result.groups=Array.from(groups.values());
+ result.currentRating=result.groups.reduce((a,g)=>a+g.current,0);
+ result.targetRating=result.groups.reduce((a,g)=>a+g.target,0);
+ return result;
 }
