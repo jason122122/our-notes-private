@@ -72,7 +72,44 @@ function compareGrowth(d,base){
 function compareSnapshot(d,base){if(!base||base===d||!Array.isArray(base.songs))return;if(differentAccounts(d,base)){d.warnings.unshift('與前次快照玩家 ID 不同，不進行進度比較。');return;}if(!identity(d)||!identity(base)){d.warnings.unshift('至少一份快照缺少已確認玩家 ID，未自動比較。');return;}d.comparison=makeLiveComparison(d,base);}
 
 function safeJSON(d){return JSON.stringify(d).replace(/</g,'\\u003c')}
+// Derive zeros only in report/comparison views. Never write them back to raw saves.
+function withUnplayed(d){
+ const list=v=>Array.isArray(v)?v.filter(Boolean):[];
+ const rows=x=>[...list(x?.songs),...list(x?.extra)];
+ const byId=x=>new Map(rows(x).map(s=>[Number(s.id),s]));
+ const h=d.source==='merged'?d.sources?.haneoka:d.source==='haneoka'?d:null;
+ const star=d.source==='merged'?d.sources?.starmoe:d.source==='starmoe'?d:null;
+ const hm=byId(h),sm=byId(star),all=byId(d);
+ const positive=v=>Array.isArray(v)?v.some(positive):v===true||Number(v)>0;
+ const played=s=>s&&positive([s.progress,s.high,s.scores,s.status,s.byDiff,s.clearCount,s.fcCount,s.apCount,s.rawModeCounts,s.scoreRewards,s.comboRewards]);
+ const zeros=a=>Array.isArray(a)&&a.length===4&&[0,1,2,3].every(i=>a[i]===0);
+ const complete=s=>s&&(zeros(s.byDiff)||(zeros(s.scores)&&zeros(s.status)));
+ const total=h?.liveTotals?.clear,hr=rows(h);
+ const reconciled=h?.hasCounters!==false&&Number.isSafeInteger(total)&&total>=0&&hr.length>0&&hm.size===hr.length&&
+  !h.liveTotalCarried?.includes('clear')&&!h.counterInheritedCount&&(!h.counterDate||h.counterDate===h.date)&&
+  hr.every(s=>!s.counterCarried?.length&&(s.clearCount==null?!played(s):Number.isSafeInteger(s.clearCount)&&s.clearCount>=0))&&
+  hr.reduce((n,s)=>n+(s.clearCount??0),0)===total;
+ const additions=[],changes=new Map(),titles=[];
+ for(const [key,release] of Object.entries(SONG_RELEASE_MS)){
+  const id=Number(key),s=all.get(id),a=hm.get(id),b=sm.get(id);
+  if(s?.progress!=null||played(s)||played(a)||played(b)||s?.counterCarried?.length)continue;
+  if([d,h,star].some(x=>list(x?.ratings).some(r=>Number(r.id)===id&&r.value>0)))continue;
+  const hZero=h&&sourceStamp(h)>=release&&(complete(a)||reconciled);
+  const starZero=star&&sourceStamp(star)>=release&&complete(b);
+  if(!hZero&&!starZero)continue;
+  const row={...(s||{...songMeta(id),noResult:true}),progress:0,progressSource:hZero?'haneoka':'starmoe',unplayedZero:true};
+  if(hZero)row.clearCount=0;
+  if(s)changes.set(s,row);else additions.push(row);
+  titles.push(SONGS[id][0]);
+ }
+ if(!titles.length)return d;
+ const songs=list(d.songs).map(s=>changes.get(s)||s),extra=list(d.extra).map(s=>changes.get(s)||s).concat(additions);
+ const note='新歌未通關，百次進度按 0 次計算：'+titles.join('、')+'。';
+ const warnings=list(d.warnings).filter(w=>typeof w!=='string'||!w.includes('首樂曲沒有可辨識的百次任務'));
+ return {...d,songs,extra,warnings:[note,...warnings],comparisonNotice:[d.comparisonNotice,note].filter(Boolean).join(' ')};
+}
 function makeLiveComparison(d,base){
+ d=withUnplayed(d);base=withUnplayed(base);
  const all=x=>[...(Array.isArray(x.songs)?x.songs:[]),...(Array.isArray(x.extra)?x.extra:[])].filter(s=>s&&Number.isSafeInteger(Number(s.id)));
  const count=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
  const p=x=>Math.min(100,x);
@@ -86,6 +123,7 @@ function makeLiveComparison(d,base){
   if(!b&&s&&count(s.progress)&&preRelease(id,beforeStamp,afterStamp)){b={progress:0,clearCount:0};releaseSide='before';}
   else if(!s&&b&&count(b.progress)&&preRelease(id,afterStamp,beforeStamp)){s={progress:0,clearCount:0};releaseSide='after';}
   if(!b||!s||!count(b.progress)||!count(s.progress))continue;
+  if((s.unplayedZero&&b.progress>0&&afterStamp>=beforeStamp)||(b.unplayedZero&&s.progress>0&&beforeStamp>=afterStamp))continue;
   matchedIds.push(id);
   const before=p(b.progress),after=p(s.progress),delta=after-before,actual=count(s.clearCount)&&count(b.clearCount)?s.clearCount-b.clearCount:null;
   if(actual!==null)actualMatched++;
@@ -97,6 +135,7 @@ function makeLiveComparison(d,base){
 // Render only dashboard fields, never the duplicate source snapshots or player identity.
 // Older cloud snapshots are repaired in memory only; original records stay unchanged.
 function reportSnapshot(d){
+ d=withUnplayed(d);
  const ar=v=>Array.isArray(v)?v:[],fixed=(v,n)=>Array.from({length:n},(_,i)=>v?.[i]??null);
  const song=s=>{const id=Number(s.id);return {...s,...songMeta(id,s),progress:s.progress??null,clearCount:s.clearCount??null,fcCount:s.fcCount??null,apCount:s.apCount??null,byDiff:fixed(s.byDiff,4),status:fixed(s.status,4),scores:fixed(s.scores,4),scoreRewards:fixed(s.scoreRewards,5),comboRewards:Array.from({length:4},(_,i)=>fixed(s.comboRewards?.[i],4))};};
  const warnings=ar(d.warnings).filter(x=>typeof x==='string').slice();

@@ -162,6 +162,34 @@ for(const edition of ['public','private']){
  assert.equal(app('parse(eventBox).songs[0].progress'),100);
  eventBox._player._normalMissions=[];
  assert.equal(app('parse(eventBox).songs[0].progress'),null);
+ // Complete, partial and contradictory snapshots after a song's release.
+ const allIds=plain(app('Object.keys(SONGS).map(Number)'));
+ const older={source:'haneoka',profileId:'123',date:'2026/12/24 16:00',hasCounters:true,
+  songs:allIds.filter(id=>id!==100065).map(id=>({id,progress:1,clearCount:1})),
+  liveTotals:{clear:allIds.length-1}};
+ const playedCover={...older,date:'2026/12/25 01:00',songs:[...older.songs,{id:100065,progress:5,clearCount:5}],liveTotals:{clear:allIds.length+4}};
+ c.noCover=older;c.playedCover=playedCover;
+ const oldText=JSON.stringify(older);
+ assert.equal(app('makeLiveComparison(noCover,noCover).matched'),allIds.length);
+ assert.equal(app('makeLiveComparison(playedCover,noCover).changes.find(x=>x.id===100065).delta'),5);
+ assert.equal(app('makeLiveComparison(noCover,playedCover).changes.find(x=>x.id===100065).actual'),-5);
+ assert.equal(app('exportSnapshot(noCover).extra.find(x=>x.id===100065).progress'),0);
+ assert.equal(JSON.stringify(older),oldText);
+ for(const v of [{liveTotals:{}},{liveTotals:{clear:9999}},{liveTotalCarried:['clear']},{hasCounters:false},{date:'?'},{date:'2026/12/24 13:59'}]){
+  c.partial={...older,...v};assert.equal(app('withUnplayed(partial).extra?.length||0'),0);
+ }
+ const blank={id:100065,progress:null,status:[0,0,0,0],scores:[0,0,0,0]};
+ for(const source of ['starmoe','haneoka']){
+  c.blank={source,date:older.date,songs:[blank]};
+  assert.equal(app('reportSnapshot(blank).songs[0].progress'),0);
+  for(const v of [{status:[0,0,0,null]},{scores:[1,0,0,0]},{byDiff:[0,1,0,0]},{counterCarried:['clearCount']},{fcCount:1},{status:[0,0,0,10]}]){
+   c.blank.songs=[{...blank,...v}];assert.equal(app('reportSnapshot(blank).songs[0].progress'),null);
+  }
+ }
+ if(edition==='private'){
+  c.mixed={...older,source:'merged',sources:{haneoka:older,starmoe:{source:'starmoe',songs:[],date:older.date}}};
+  assert.equal(app('makeLiveComparison(playedCover,mixed).matched'),allIds.length);
+ }
  c.star=star;
  if(edition==='private'){
   assert.throws(()=>app('compose({haneoka:now,starmoe:{...star,profileId:"456"}})'),/ID/);
