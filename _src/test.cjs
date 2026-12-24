@@ -143,6 +143,25 @@ for(const edition of ['public','private']){
  assert.equal(app('parse(eventBox).extra.find(s=>s.id===100121).progress'),12);
  eventBox._player._normalMissions.pop();
  assert.equal(app('parse(eventBox).songs[0].progress'),null);
+ // 100065 is a shop cover. Missing counters after release must stay unknown.
+ const coverSave=save(true);
+ coverSave.savedAt='2026-12-24T06:02:00Z';
+ coverSave.player._liveMusicResults.push({_masterMusicId:100065});
+ coverSave.player._missionCounters.push({missionType:76,param1:100065,param2:0,progress:12});
+ c.coverSave=coverSave;
+ const cover=plain(app('parse(coverSave).songs.find(s=>s.id===100065)'));
+ assert.deepEqual([cover.title,cover.band,cover.progress],['ずうっといっしょ！',3,12]);
+ assert.deepEqual(plain(app('EXPORT_CHART_LEVELS[100065]')),[8,13,18,24]);
+ view.coverSong=cover;
+ for(const label of ['ずうっといっしょ！','夢限大みゅーたいぷ','1:45','88','jkt_003_100065'])assert(report('clearRow(coverSong)').includes(label),label);
+ assert.equal(report('remainingSeconds(coverSong)'),88*105);
+ assert.equal(app('makeLiveComparison(parse(coverSave),parse({...raw,savedAt:"2026-12-24T05:59:59Z"})).newReleaseNet'),12);
+ assert.equal(app('makeLiveComparison(parse(coverSave),parse({...raw,savedAt:"2026-12-24T06:00:00Z"})).newReleaseMatched'),0);
+ eventBox._player._liveMusicResults[0]._mLiveMusicId=100065;
+ eventBox._player._normalMissions=[{_masterId:950000065,_currentProgress:112}];
+ assert.equal(app('parse(eventBox).songs[0].progress'),100);
+ eventBox._player._normalMissions=[];
+ assert.equal(app('parse(eventBox).songs[0].progress'),null);
  c.star=star;
  if(edition==='private'){
   assert.throws(()=>app('compose({haneoka:now,starmoe:{...star,profileId:"456"}})'),/ID/);
@@ -165,7 +184,8 @@ for(const edition of ['public','private']){
  assert.match(check('overview()'),/31\/32/);
  console.log(edition,'passed');
 }
-function testDayComparison(){
+async function testDayComparison(){
+ const settle=()=>new Promise(resolve=>setImmediate(resolve));
  const c=ctx(), app=code=>run(code,c);
  const html=fs.readFileSync(path.join(__dirname,'../dist/private/index.html'),'utf8');
  app(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
@@ -195,38 +215,38 @@ function testDayComparison(){
  c.now=now;
  const select=(id,value)=>{c.__els.get(id).value=value;c.__listeners[id+':change'][0]();};
  const diff=()=>plain(app('[current.comparison.changes.reduce((n,s)=>n+s.delta,0),current.comparison.changes.reduce((n,s)=>n+(s.actual||0),0)]'));
- app('render(now,"now")');
+ app('render(now,"now")');await settle();
  assert.equal(app('compareChoice'),'daily');
  assert.deepEqual(diff(),[17,32]);
  assert.equal(app('current.comparison.date'),base.date);
  assert.match(app('current.comparisonNotice'),/2026\/05\/06 00:00/);
  assert.equal(app('comparisonDeltas(exportSnapshot(current).comparison).get(100001)'),17);
- select('compareBase','auto');
+ select('compareBase','auto');await settle();
  assert.deepEqual(diff(),[0,32]);
  assert.match(app('current.comparisonNotice'),/兩個來源時間不同/);
- select('compareBase','daily');
+ select('compareBase','daily');await settle();
  assert.deepEqual(diff(),[17,32]);
  assert.equal(app('current.comparisonOpen'),true);
  const ui=ctx(plain(app('reportSnapshot(current)')));
  run(app('TEMPLATE').match(/<script>\s*([\s\S]*?)<\/script>/)[1],ui);
  const text=ui.__els.get('view').innerHTML;
  assert.match(text,/換日比較/);assert.match(text,/\+17 次/);assert.match(text,/\+32 次/);
- select('sourceMode','haneoka');
+ select('sourceMode','haneoka');await settle();
  assert.deepEqual(diff(),[17,32]);
- select('sourceMode','merged');
+ select('sourceMode','merged');await settle();
  assert.equal(JSON.stringify(rows),initial);
  rows.last=last;
- app('window.musicPrivateUI.updateHistory()');
+ app('window.musicPrivateUI.updateHistory()');await settle();
  assert.deepEqual(diff(),[1,3]);
  delete rows.last;delete rows.early;
- app('window.musicPrivateUI.updateHistory()');
+ app('window.musicPrivateUI.updateHistory()');await settle();
  assert.match(app('current.comparisonNotice'),/2 天前/);
  delete rows.earlier;
- app('window.musicPrivateUI.updateHistory()');
+ app('window.musicPrivateUI.updateHistory()');await settle();
  assert.equal(app('current.comparison'),null);
  assert.match(app('current.comparisonNotice'),/沒有同帳號/);
  c.unknown={...now,date:'日期不明',exportMs:null};
- app('render(unknown,"now")');
+ app('render(unknown,"now")');await settle();
  assert.match(app('current.comparisonNotice'),/時間不明/);
  assert.equal(app('taipeiMidnight(Date.parse("2026-12-31T16:00:00Z"))'),Date.parse('2026-12-31T16:00:00Z'));
  app('cancelReport()');
